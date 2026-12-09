@@ -88,8 +88,10 @@ cargan.
 
 `FUNCIONES_BASE_URL` es de dónde salen los dos enlaces que lleva el correo: el
 pixel de apertura y el botón «marcar como recibido». Si falta, el correo sale
-sin ninguno de los dos y el anfitrión nunca se entera de nada. `AMIGO_PIXEL=off`
-apaga el pixel y deja sólo el botón.
+sin ninguno de los dos y el anfitrión nunca se entera de nada. El pixel viene
+apagado (Gmail manda a «Promociones» los correos que lo llevan); `AMIGO_PIXEL=on`
+lo prende. En Resend, dejar apagados el open y click tracking del dominio por la
+misma razón.
 
 `SITIO_BASE_URL` (default `https://quien-gana.app`) es el dominio donde está la
 página del botón, que es además el único origen que la función acepta por CORS.

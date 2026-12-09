@@ -429,7 +429,7 @@ export default function NuevaPartida() {
               />
               <FilaToggle
                 titulo="Paquete de expansión"
-                detalle="Los 7 y 8, el Primer oficial y Davy Jones"
+                detalle="Los 7, el Primer oficial y Davy Jones"
                 value={extras.expansion}
                 onChange={(v) => setExtras({ ...extras, expansion: v })}
               />

@@ -439,6 +439,33 @@ describe('filtrarCatalogo con ligas', () => {
   it('lista las ligas con Argentina primero y sin selecciones', () => {
     assert.deepEqual(ligasDelCatalogo(cat).map((l) => l.liga), ['Argentina Primera División', 'England Premier League']);
   });
+  it('pone las cinco grandes de Europa antes que el resto, aunque tengan menos equipos', () => {
+    const muchos = (liga: string, n: number) => Array.from({ length: n }, (_, i) => eq(`${liga}${i}`, liga));
+    const catalogo = [
+      ...muchos('USA MLS', 30),
+      ...muchos('Germany 1. Bundesliga', 18),
+      ...muchos('CONMEBOL Libertadores', 25),
+      ...muchos('Argentina Primera Nacional', 20),
+      ...muchos('France Ligue 1', 18),
+      ...muchos('England Championship', 24),
+      ...muchos('Italy Serie A', 20),
+      ...muchos('Spain Primera División', 20),
+      ...muchos('England Premier League', 20),
+      ...muchos('Argentina Primera División', 28),
+    ];
+    assert.deepEqual(ligasDelCatalogo(catalogo).map((l) => l.liga), [
+      'Argentina Primera División',
+      'England Premier League',
+      'Spain Primera División',
+      'Italy Serie A',
+      'France Ligue 1',
+      'Germany 1. Bundesliga',
+      'Argentina Primera Nacional',
+      'CONMEBOL Libertadores',
+      'USA MLS',
+      'England Championship',
+    ]);
+  });
 });
 
 // ─── Parejas ────────────────────────────────────────────────────────────────

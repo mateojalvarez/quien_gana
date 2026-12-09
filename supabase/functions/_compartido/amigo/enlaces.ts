@@ -9,15 +9,15 @@
 //   FUNCIONES_BASE_URL=https://TU_REF.supabase.co/functions/v1
 //   SITIO_BASE_URL=https://quien-gana.app        (opcional, ese es el default)
 //
-// `AMIGO_PIXEL=off` apaga el pixel y deja sólo el botón, para quien no quiera
-// ninguna señal automática.
+// El pixel viene apagado: Gmail manda a «Promociones» los correos con pixel de
+// seguimiento. `AMIGO_PIXEL=on` lo vuelve a prender.
 
 const sinBarra = (s: string) => s.replace(/\/+$/, '');
 
 const funciones = () => sinBarra(Deno.env.get('FUNCIONES_BASE_URL') ?? '');
 const sitio = () => sinBarra(Deno.env.get('SITIO_BASE_URL') ?? 'https://quien-gana.app');
 
-export const pixelActivo = () => Deno.env.get('AMIGO_PIXEL') !== 'off';
+export const pixelActivo = () => Deno.env.get('AMIGO_PIXEL') === 'on';
 
 export function enlaces(token: string): { pixelUrl: string | null; recibidoUrl: string | null } {
   const f = funciones();

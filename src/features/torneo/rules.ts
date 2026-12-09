@@ -99,11 +99,29 @@ export function filtrarCatalogo(equipos: EquipoFC[], filtro: FiltroEquipos, liga
   });
 }
 
-/** Ligas de clubes del catálogo con su cantidad de equipos: Argentina primero, después las más grandes. */
+/** Las ligas que se listan primero, en este orden. */
+const LIGAS_PRIMERO = [
+  'Argentina Primera División',
+  'England Premier League',
+  'Spain Primera División',
+  'Italy Serie A',
+  'France Ligue 1',
+  'Germany 1. Bundesliga',
+];
+
+/**
+ Ligas de clubes del catálogo con su cantidad de equipos: Argentina y las cinco
+ grandes de Europa primero, después el resto de Argentina y la CONMEBOL, y al
+ final las demás de mayor a menor.
+*/
 export function ligasDelCatalogo(equipos: EquipoFC[]): { liga: string; equipos: number }[] {
   const cuenta = new Map<string, number>();
   for (const e of equipos) if (!e.esSeleccion) cuenta.set(e.liga, (cuenta.get(e.liga) ?? 0) + 1);
-  const peso = (l: string) => (l.startsWith('Argentina') ? 0 : l.startsWith('CONMEBOL') ? 1 : 2);
+  const peso = (l: string) => {
+    const i = LIGAS_PRIMERO.indexOf(l);
+    if (i >= 0) return i;
+    return LIGAS_PRIMERO.length + (l.startsWith('Argentina') ? 0 : l.startsWith('CONMEBOL') ? 1 : 2);
+  };
   return [...cuenta]
     .map(([liga, n]) => ({ liga, equipos: n }))
     .sort((a, b) => peso(a.liga) - peso(b.liga) || b.equipos - a.equipos || a.liga.localeCompare(b.liga));

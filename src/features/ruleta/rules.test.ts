@@ -1,14 +1,14 @@
 // Pruebas de la ruleta. Node 25 ejecuta TypeScript directo:  npm test
 //
-// Lo que se prueba acá no es decorado: el bug clásico de una ruleta es que el
-// cartel cante un premio distinto al que quedó bajo la aguja. `premioEnAguja`
-// es la lectura independiente del dibujo, y tiene que coincidir siempre con el
-// ganador que eligió `sortear`.
+// Lo que se prueba acá no es decorado: el giro lo decide la física, así que
+// hay que asegurar que la rueda nunca frene con una clavija debajo de la aguja
+// (no se sabría qué salió), que dure lo que tiene que durar y que ningún premio
+// salga más que otro.
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { anguloDestino, normalizar, premioEnAguja, sectores, sortear } from './rules.ts';
+import { normalizar, premioEnAguja, sectores, simularGiro } from './rules.ts';
 
 /** Generador reproducible: las pruebas no pueden depender de Math.random. */
 function rnd(semilla: number): () => number {
@@ -33,71 +33,69 @@ describe('sectores', () => {
   });
 });
 
-describe('el ángulo de frenado deja arriba al ganador', () => {
-  it('para cualquier cantidad de premios y cualquier ganador', () => {
+describe('simularGiro', () => {
+  it('dura unos segundos, da varias vueltas y nunca termina antes de donde arrancó', () => {
     const r = rnd(7);
-    for (const total of [2, 3, 4, 5, 6, 8, 11, 13, 20]) {
-      for (let i = 0; i < total; i++) {
-        const destino = anguloDestino(i, total, 0, r);
-        assert.equal(premioEnAguja(destino, total), i, `total ${total}, ganador ${i}`);
+    for (const total of [2, 6, 12, 20]) {
+      for (let i = 0; i < 40; i++) {
+        const desde = i * 97;
+        const g = simularGiro(total, desde, r);
+        const segundos = g.recorrido.angulos.length / g.recorrido.fps;
+        assert.ok(segundos > 3 && segundos < 10, `total ${total}: duró ${segundos.toFixed(1)} s`);
+        assert.ok(g.final - desde >= 2.5 * 360, `total ${total}: dio ${((g.final - desde) / 360).toFixed(1)} vueltas`);
+        assert.equal(g.recorrido.angulos[0], desde);
+        assert.equal(g.recorrido.angulos.at(-1), g.final);
       }
     }
   });
 
-  it('también después de muchas tiradas encadenadas', () => {
-    const r = rnd(99);
-    const total = 9;
-    let angulo = 0;
-    for (let tirada = 0; tirada < 200; tirada++) {
-      const ganador = sortear(total, r);
-      const destino = anguloDestino(ganador, total, angulo, r);
-      assert.equal(premioEnAguja(destino, total), ganador, `tirada ${tirada}`);
-      angulo = destino;
-    }
-  });
-});
-
-describe('la rueda nunca gira para atrás', () => {
-  it('el destino siempre supera al ángulo actual, y por varias vueltas', () => {
-    const r = rnd(123);
-    let angulo = 0;
-    for (let i = 0; i < 300; i++) {
-      const destino = anguloDestino(sortear(6, r), 6, angulo, r);
-      assert.ok(destino > angulo, 'frenó antes de donde estaba');
-      assert.ok(destino - angulo >= 4 * 360, 'giró menos de cuatro vueltas');
-      angulo = destino;
-    }
-  });
-});
-
-describe('no frena pegada al borde entre dos premios', () => {
-  it('deja al menos un margen dentro del sector', () => {
+  it('nunca frena con una clavija debajo de la aguja', () => {
     const r = rnd(2024);
-    const total = 10;
-    const paso = 360 / total;
-    for (let i = 0; i < 500; i++) {
-      const ganador = sortear(total, r);
-      const destino = anguloDestino(ganador, total, 0, r);
-      const dentro = normalizar(-destino) - ganador * paso;
-      assert.ok(dentro > 1 && dentro < paso - 1, `frenó a ${dentro}° del borde`);
+    for (const total of [2, 3, 6, 10, 20]) {
+      const paso = 360 / total;
+      for (let i = 0; i < 150; i++) {
+        const g = simularGiro(total, 0, r);
+        const dentro = normalizar(-g.final) % paso;
+        assert.ok(Math.min(dentro, paso - dentro) > 1.5, `total ${total}: frenó a ${dentro.toFixed(2)}° de una clavija`);
+      }
     }
+  });
+
+  it('cada clavija que pasa es un golpe, en orden', () => {
+    const r = rnd(11);
+    for (const total of [4, 12]) {
+      const g = simularGiro(total, 0, r);
+      const clavijas = Math.floor(g.final / (360 / total));
+      assert.ok(Math.abs(g.golpes.length - clavijas) <= 4, `${g.golpes.length} golpes para ${clavijas} clavijas`);
+      for (let i = 1; i < g.golpes.length; i++) assert.ok(g.golpes[i] >= g.golpes[i - 1]);
+    }
+  });
+
+  it('el puntero se mueve con los golpes y vuelve a su lugar', () => {
+    const g = simularGiro(6, 0, rnd(3));
+    assert.ok(Math.max(...g.recorrido.puntero) > 1, 'el puntero no se movió');
+    assert.ok(Math.abs(g.recorrido.puntero.at(-1)!) < 0.5, 'el puntero quedó torcido');
+  });
+
+  it('reparte parejo: ningún premio sale mucho más que otro', () => {
+    const r = rnd(99);
+    const total = 6;
+    const veces = new Array(total).fill(0);
+    let angulo = 0;
+    for (let i = 0; i < 2000; i++) {
+      const g = simularGiro(total, angulo, r);
+      veces[premioEnAguja(g.final, total)]++;
+      angulo = g.final;
+    }
+    for (const v of veces) assert.ok(v / 2000 > 0.12 && v / 2000 < 0.21, `reparto: ${veces.join(', ')}`);
   });
 });
 
-describe('sortear', () => {
-  it('siempre devuelve un índice válido y cubre todos los premios', () => {
-    const r = rnd(5);
-    const total = 8;
-    const vistos = new Set<number>();
-    for (let i = 0; i < 2000; i++) {
-      const g = sortear(total, r);
-      assert.ok(Number.isInteger(g) && g >= 0 && g < total, `índice fuera de rango: ${g}`);
-      vistos.add(g);
-    }
-    assert.equal(vistos.size, total, 'hay premios que nunca salen');
-  });
-
-  it('no se pasa de rango aunque el generador devuelva 1', () => {
-    assert.equal(sortear(5, () => 1), 4);
+describe('premioEnAguja', () => {
+  it('lee el gajo que está arriba', () => {
+    assert.equal(premioEnAguja(0.1, 4), 3);
+    assert.equal(premioEnAguja(-10, 4), 0);
+    assert.equal(premioEnAguja(-100, 4), 1);
+    assert.equal(premioEnAguja(360 * 5 - 10, 4), 0);
   });
 });

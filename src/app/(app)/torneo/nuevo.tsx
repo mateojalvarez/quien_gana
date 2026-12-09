@@ -45,6 +45,11 @@ type Paso = 'juego' | 'gente' | 'bombos' | 'equipos' | 'formato';
 
 const COLOR_BOMBO = [palette.mostaza, palette.salvia, palette.tomate, palette.rosa, palette.azul, palette.crema];
 const ESTRELLAS_DEFAULT = [5, 4.5, 4, 3.5, 3, 2.5];
+/**
+ El bombo 1 son los jugadores más fuertes: por defecto les toca la calidad de
+ equipo más baja y al último bombo la más alta, para emparejar.
+*/
+const estrellasPorDefecto = (n: number) => ESTRELLAS_DEFAULT.slice(0, n).reverse();
 
 export default function NuevoTorneo() {
   const { c, scheme } = useTheme();
@@ -80,7 +85,8 @@ export default function NuevoTorneo() {
   // Bombos
   const [cantBombos, setCantBombos] = useState(2);
   const [bomboDe, setBomboDe] = useState<Record<string, number>>({});
-  const [estrellas, setEstrellas] = useState<number[]>(ESTRELLAS_DEFAULT);
+  /** null = las de por defecto para la cantidad de bombos actual. */
+  const [estrellasElegidas, setEstrellasElegidas] = useState<number[] | null>(null);
 
   // Equipos
   const [origen, setOrigen] = useState<OrigenEquipos>('catalogo');
@@ -118,6 +124,7 @@ export default function NuevoTorneo() {
       : parejasVivas.map(([a, b]) => ({ id: `${a}+${b}`, nombre: `${nombreDe.get(a)} y ${nombreDe.get(b)}`, integrantes: [a, b] }));
 
   const bombos = Math.max(1, Math.min(cantBombos, unidades.length || 1));
+  const estrellas = estrellasElegidas ?? estrellasPorDefecto(bombos);
   const bomboPorDefecto = (i: number) => Math.min(bombos - 1, Math.floor((i * bombos) / Math.max(1, unidades.length)));
   const bomboDeUnidad = (u: Unidad, i: number) => {
     const b = bomboDe[u.id];
@@ -534,7 +541,7 @@ export default function NuevoTorneo() {
             </Body>
             <Row style={{ marginTop: space.xl, justifyContent: 'space-between' }}>
               <Title style={{ fontSize: 16 }}>Cantidad de bombos</Title>
-              <Stepper value={bombos} min={1} max={Math.min(LIMITES.maxBombos, unidades.length)} onChange={(n) => { setCantBombos(n); setBomboDe({}); }} />
+              <Stepper value={bombos} min={1} max={Math.min(LIMITES.maxBombos, unidades.length)} onChange={(n) => { setCantBombos(n); setBomboDe({}); setEstrellasElegidas(null); }} />
             </Row>
 
             <View style={{ marginTop: space.lg, gap: space.sm }}>
@@ -683,7 +690,7 @@ export default function NuevoTorneo() {
                           onColored
                           labelMinus="Media estrella menos"
                           labelPlus="Media estrella más"
-                          onChange={(n) => setEstrellas((es) => es.map((x, i) => (i === b ? n : x)))}
+                          onChange={(n) => setEstrellasElegidas(estrellas.map((x, i) => (i === b ? n : x)))}
                         />
                       </Row>
                       <Estrellas valor={s} size={18} color={palette.tinta} />

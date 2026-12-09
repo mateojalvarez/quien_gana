@@ -41,9 +41,14 @@ describe('bonus', () => {
   });
 
   it('los de otra edición no cuentan si no está activa', () => {
-    const bonus = { a: { botin: 1, ocho: 2 } };
+    const bonus = { a: { botin: 1, siete: 1 } };
     assert.equal(roundScore(r({ bids: { a: 1 }, tricks: { a: 1 }, bonus }), 'a', 3, BASE), 20);
-    assert.equal(roundScore(r({ bids: { a: 1 }, tricks: { a: 1 }, bonus }), 'a', 3, TODO), 20 + 20 + 10);
+    assert.equal(roundScore(r({ bids: { a: 1 }, tricks: { a: 1 }, bonus }), 'a', 3, TODO), 20 + 20 - 5);
+  });
+
+  it('el 8 de color suma 5 aunque no haya expansión', () => {
+    const bonus = { a: { ocho: 2 } };
+    assert.equal(roundScore(r({ bids: { a: 1 }, tricks: { a: 1 }, bonus }), 'a', 3, BASE), 20 + 10);
   });
 
   it('el 7 de la expansión resta', () => {
@@ -52,8 +57,8 @@ describe('bonus', () => {
   });
 
   it('cada conjunto suma sus bonus', () => {
-    assert.equal(bonusActivos(BASE).length, 5);
-    assert.equal(bonusActivos(NUEVA).length, 6);
+    assert.equal(bonusActivos(BASE).length, 6);
+    assert.equal(bonusActivos(NUEVA).length, 7);
     assert.equal(bonusActivos(TODO).length, 10);
   });
 });

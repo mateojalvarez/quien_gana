@@ -44,6 +44,8 @@ function pararAlarma() {
 
 export const haptic = {
   tap: () => enabled() && Haptics.selectionAsync().catch(() => {}),
+  /** El golpecito de cada clavija de la ruleta contra el puntero. */
+  tick: () => enabled() && Haptics.selectionAsync().catch(() => {}),
   light: () => enabled() && Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}),
   heavy: () => enabled() && Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {}),
   success: () =>

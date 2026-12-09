@@ -68,8 +68,8 @@ no se pueden reenviar nunca más.
 
 Cada correo lleva un botón **«marcar como recibido»**: el participante lo toca,
 confirma en <https://quien-gana.app/recibido> y el anfitrión ve «Le llegó». Es
-la única señal firme — el pixel de apertura queda como pista. `AMIGO_PIXEL=off`
-lo apaga y deja sólo el botón.
+la única señal firme. El pixel de apertura viene apagado para no caer en
+«Promociones» de Gmail; `AMIGO_PIXEL=on` lo prende.
 
 Esa página no está en este repo: vive en **quien-gana-web** (`app/recibido/`),
 que es el sitio de quien-gana.app. No puede ser la Edge Function directamente

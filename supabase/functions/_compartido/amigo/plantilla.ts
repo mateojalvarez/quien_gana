@@ -75,7 +75,7 @@ const C = {
   arena: '#D9CDBE',
 } as const;
 
-/** Jost carga en Apple Mail / iOS; el resto cae al stack del sistema. */
+/** Sin fuente web (Gmail la toma como señal de newsletter): Jost si está instalada, si no el stack del sistema. */
 const FUENTE = `Jost,-apple-system,'Segoe UI',Roboto,Arial,sans-serif`;
 const f = (peso: number, tam: number, alto: number | string) => `font:${peso} ${tam}px/${alto} ${FUENTE}`;
 
@@ -123,7 +123,6 @@ export function html(d: DatosMail): string {
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light only">
 <title>${escapar(asunto(d.sorteo))}</title>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* Sólo mejoras: todo lo esencial va inline. */
   :root { color-scheme: light only; }
@@ -138,7 +137,7 @@ export function html(d: DatosMail): string {
 <body style="margin:0;padding:0;background:${C.crema};-webkit-font-smoothing:antialiased">
   <!-- Vista previa: NO puede nombrar al destinatario, o se lee en la bandeja
        de entrada sin abrir el mail y se arruina la sorpresa. -->
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0">Ya se sorteó. Abrí para ver a quién le regalás.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0">Ya se sorteó. Abrí para ver a quién le regalás.</div>
 
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.crema}">
     <tr><td align="center" style="padding:28px 12px 40px">

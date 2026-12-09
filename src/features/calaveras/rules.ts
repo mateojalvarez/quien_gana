@@ -33,11 +33,12 @@ export type Bonus = {
 export const BONUS: Bonus[] = [
   { key: 'catorce', label: '14 de color', valor: 10, conjunto: 'base' },
   { key: 'catorceNegro', label: '14 negro', valor: 20, conjunto: 'base' },
+  // El +5 del 8 de color se juega siempre, no sólo con la expansión.
+  { key: 'ocho', label: '8 de color capturado', valor: 5, conjunto: 'base' },
   { key: 'sirenaPorPirata', label: 'Sirena capturada por pirata', valor: 20, conjunto: 'base' },
   { key: 'pirataPorRey', label: 'Pirata capturado por el Rey', valor: 30, conjunto: 'base' },
   { key: 'reyPorSirena', label: 'Rey capturado por sirena', valor: 40, conjunto: 'base' },
   { key: 'botin', label: 'Botín con aliado que acertó', valor: 20, conjunto: 'edicionNueva' },
-  { key: 'ocho', label: '8 capturado', valor: 5, conjunto: 'expansion' },
   { key: 'siete', label: '7 capturado', valor: -5, conjunto: 'expansion' },
   { key: 'primerOficial', label: 'Primer oficial capturado', valor: 30, conjunto: 'expansion' },
   { key: 'monstruo', label: 'Monstruo capturado por Davy Jones', valor: 20, conjunto: 'expansion' },

@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { useOverlay } from '@/components/overlay';
 import { Rueda, type Tirada } from '@/components/rueda';
 import { Body, Button, Label, Row, Screen, Swatch, Title } from '@/components/ui';
-import { anguloDestino, LIMITES, sortear, type Premio } from '@/features/ruleta/rules';
+import { LIMITES, premioEnAguja, simularGiro, type Premio } from '@/features/ruleta/rules';
 import { haptic } from '@/lib/haptics';
 import { useRuleta } from '@/store/ruleta';
 import { border, fonts, playerColor, radius, space } from '@/theme/tokens';
@@ -15,9 +15,13 @@ import { useTheme } from '@/theme/use-theme';
 export default function Ruleta() {
   const { c } = useTheme();
   const overlay = useOverlay();
+  const { width } = useWindowDimensions();
+  // La rueda clay luce grande: casi todo el ancho, con tope para tablets.
+  const tamañoRueda = Math.min(width - space.huge * 2, 360);
 
   const premios = useRuleta((s) => s.premios);
   const sacados = useRuleta((s) => s.sacados);
+  const anguloRueda = useRuleta((s) => s.angulo);
   const { agregar, quitar, sacar, devolver, limpiar, setAngulo } = useRuleta.getState();
 
   const [nombre, setNombre] = useState('');
@@ -40,13 +44,13 @@ export default function Ruleta() {
   function girar() {
     if (!puedeGirar) return;
     haptic.tap();
-    const ganador = sortear(premios.length);
-    const actual = useRuleta.getState().angulo;
-    const angulo = anguloDestino(ganador, premios.length, actual);
+    // La física decide: se simula el giro entero y gana lo que quedó arriba.
+    const giro = simularGiro(premios.length, useRuleta.getState().angulo);
+    const ganador = premioEnAguja(giro.final, premios.length);
     vuelta.current += 1;
-    setAngulo(angulo);
+    setAngulo(giro.final);
     setGirando(true);
-    setTirada({ angulo, ganador, n: vuelta.current });
+    setTirada({ ...giro, ganador, n: vuelta.current });
   }
 
   async function frenó(indice: number) {
@@ -160,7 +164,7 @@ export default function Ruleta() {
       ) : null}
 
       {/* La rueda */}
-      <View style={{ alignItems: 'center', marginTop: space.xl, minHeight: 300, justifyContent: 'center' }}>
+      <View style={{ alignItems: 'center', marginTop: space.xl, minHeight: tamañoRueda, justifyContent: 'center' }}>
         {premios.length === 0 ? (
           <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xxl }}>
             <Clay name="asteriscoTomate" size={88} />
@@ -169,7 +173,7 @@ export default function Ruleta() {
             </Body>
           </View>
         ) : (
-          <Rueda premios={premios} tirada={tirada} onFin={frenó} />
+          <Rueda premios={premios} tirada={tirada} onFin={frenó} angulo={anguloRueda} size={tamañoRueda} />
         )}
       </View>
 
