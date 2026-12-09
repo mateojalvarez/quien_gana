@@ -54,21 +54,24 @@ header = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   {img("reloj-arena", 3300, 1120, 620)}
   <rect x="1963" y="373" width="780" height="900" rx="120" fill="{MOSTAZA}"/>
   {img("composicion-grande", 2073, 543, 560)}
-  {text("Anotador, dados y reloj", 1100, 735, 58, 500, TIERRA, tracking=2)}
+  {text("Anotadores, torneos y sorteos", 1100, 735, 58, 500, TIERRA, tracking=2)}
   {text("¿Quién gana?", 1097, 905, 138, 800, TINTA, tracking=-5)}
 </svg>"""
 
 # ── Search results 3:2 · 3840x2560 · safe 2168x1030 en (836, 765) ───────────
+# Las fichas salen de src/features/catalog.ts: mismo clay y mismo color que
+# en la app, asi lo que se ve en la busqueda es lo que la persona se encuentra
+# adentro. Ordenadas para que no queden dos del mismo color pegadas.
 tiles = ""
-tile_colors = [MOSTAZA, TOMATE, SALVIA, ROSA, "#7FA8C9"]
-tile_clay = ["corazon", "dado", "pulsador", "reloj-arena", "lapiz"]
-TILE, GAP, TILE_Y = 380, 60, 1360
-row_w = 5 * TILE + 4 * GAP
+tile_colors = [MOSTAZA, SALVIA, CREMA, TOMATE, MOSTAZA, ROSA]
+tile_clay = ["corazon", "carta-espada", "generala", "dado", "trofeo", "esferas"]
+TILE, GAP, TILE_Y = 310, 48, 1360
+row_w = len(tile_clay) * TILE + (len(tile_clay) - 1) * GAP
 x0 = 1920 - row_w // 2
 for i, (col, name) in enumerate(zip(tile_colors, tile_clay)):
     tx = x0 + i * (TILE + GAP)
-    tiles += f'<rect x="{tx}" y="{TILE_Y}" width="{TILE}" height="{TILE}" rx="88" fill="{col}"/>'
-    tiles += img(name, tx + 40, TILE_Y + 40, TILE - 80)
+    tiles += f'<rect x="{tx}" y="{TILE_Y}" width="{TILE}" height="{TILE}" rx="72" fill="{col}"/>'
+    tiles += img(name, tx + 34, TILE_Y + 34, TILE - 68)
 
 search = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="3840" height="2560" viewBox="0 0 3840 2560">
@@ -77,7 +80,7 @@ search = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   <circle cx="3720" cy="2480" r="680" fill="{SALVIA}"/>
   <circle cx="3640" cy="300" r="300" fill="{CREMA}"/>
   {text("¿Quién gana?", 1920, 1075, 300, 800, TINTA, anchor="middle", tracking=-9)}
-  {text("Anotador, dados, pulsador y reloj", 1920, 1250, 110, 500, TIERRA, anchor="middle", tracking=1)}
+  {text("Anotadores, dados, torneos y sorteos", 1920, 1250, 105, 500, TIERRA, anchor="middle", tracking=1)}
   {tiles}
 </svg>"""
 

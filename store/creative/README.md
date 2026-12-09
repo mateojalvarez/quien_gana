@@ -13,6 +13,10 @@ recorta según el dispositivo. Lo de afuera es sólo fondo.
 Tampoco van precios, descuentos, URLs, premios ni menciones a otras
 plataformas: la guía de Apple los prohíbe.
 
+Las fichas del asset de búsqueda salen de `src/features/catalog.ts`: mismo
+clay y mismo color que en la app. Si cambia el catálogo, re-renderizar, porque
+Apple pide que el arte sea fiel a lo que la persona se encuentra adentro.
+
 ## Regenerar
 
 `generar.py` arma los SVG; el PNG lo rinde `rsvg-convert`. La tipografía Jost
