@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationPriority, AndroidNotificationVisibility } from 'expo-notifications';
 import { AppState, Platform } from 'react-native';
 
+import { t } from '@/i18n';
 import { permisoAlarma } from '@/live-activity';
 
 /**
@@ -38,7 +39,7 @@ function configurar() {
   });
   if (Platform.OS === 'android') {
     Notifications.setNotificationChannelAsync(CANAL, {
-      name: 'Reloj',
+      name: t('Reloj', 'Timer'),
       importance: AndroidImportance.MAX,
       sound: 'alarma.wav',
       vibrationPattern: [0, 700, 250, 700, 250, 700, 250, 700],
@@ -77,8 +78,8 @@ export async function agendarFin(finMs: number): Promise<void> {
   try {
     pendiente = await Notifications.scheduleNotificationAsync({
       content: {
-        title: '¡Tiempo!',
-        body: 'Se terminó el reloj.',
+        title: t('¡Tiempo!', 'Time’s up!'),
+        body: t('Se terminó el reloj.', 'The timer has finished.'),
         sound: 'alarma.wav',
         interruptionLevel: 'timeSensitive',
         priority: AndroidNotificationPriority.MAX,

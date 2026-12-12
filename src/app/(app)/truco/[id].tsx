@@ -3,6 +3,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Fosforos } from '@/components/fosforos';
 import { useTrucoLiveActivity } from '@/features/live-activity/truco';
@@ -23,6 +24,7 @@ import { haptic } from '@/lib/haptics';
 import { useGames } from '@/store/games';
 import { border, fonts, onPlayerColor, palette, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
+import { Column } from '@/theme/layout';
 
 const COLOR_EQUIPO = [palette.mostaza, palette.tomate];
 
@@ -45,7 +47,7 @@ export default function TrucoPartida() {
   if (!juego || juego.kind !== 'truco') {
     return (
       <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.huge, paddingHorizontal: space.xl }}>
-        <Body color={c.muted}>Esta partida ya no está.</Body>
+        <Body color={c.muted}>{t('Esta partida ya no está.', 'This game no longer exists.')}</Body>
       </View>
     );
   }
@@ -69,11 +71,12 @@ export default function TrucoPartida() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.sm }}>
+      <Column style={{ flex: 1 }}>
       <View style={{ paddingHorizontal: space.xl }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <IconButton
             name="chevronLeft"
-            label="Volver"
+            label={t('Volver', 'Back')}
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           />
           <GameMenu game={game} />
@@ -81,8 +84,8 @@ export default function TrucoPartida() {
 
         <View style={{ marginTop: space.md, gap: 2 }}>
           <Label>
-            Truco · a {game.target}
-            {ganador !== null ? ' · terminada' : ''}
+            Truco · {t('a', 'to')} {game.target}
+            {ganador !== null ? t(' · terminada', ' · finished') : ''}
           </Label>
           <Display style={{ fontSize: 30, lineHeight: 36 }} numberOfLines={1}>
             {game.players[0]?.name} vs {game.players[1]?.name}
@@ -158,7 +161,7 @@ export default function TrucoPartida() {
                   </View>
                 ) : null}
                 <Label color={tinta} style={{ fontFamily: fonts.medium, fontVariant: ['tabular-nums'] }}>
-                  {gano ? '¡Ganó!' : `Faltan ${faltan(score, game.target)}`}
+                  {gano ? t('¡Ganó!', 'Won!') : t(`Faltan ${faltan(score, game.target)}`, `${faltan(score, game.target)} to go`)}
                 </Label>
               </Row>
 
@@ -209,7 +212,7 @@ export default function TrucoPartida() {
               <Row key={team} style={{ flex: 1, gap: space.sm }}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Restar un punto a ${game.players[team]?.name}`}
+                  accessibilityLabel={t(`Restar un punto a ${game.players[team]?.name}`, `Take a point from ${game.players[team]?.name}`)}
                   accessibilityState={{ disabled: !puedeRestar }}
                   disabled={!puedeRestar}
                   onPress={() => tocar(team, -1)}
@@ -228,7 +231,7 @@ export default function TrucoPartida() {
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Sumar un punto a ${game.players[team]?.name}`}
+                  accessibilityLabel={t(`Sumar un punto a ${game.players[team]?.name}`, `Add a point to ${game.players[team]?.name}`)}
                   accessibilityState={{ disabled: !puedeSumar }}
                   disabled={!puedeSumar}
                   onPress={() => tocar(team, 1)}
@@ -254,6 +257,7 @@ export default function TrucoPartida() {
           })}
         </Row>
       </View>
+      </Column>
     </View>
   );
 }

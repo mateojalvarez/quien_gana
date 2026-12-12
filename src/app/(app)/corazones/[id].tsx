@@ -12,6 +12,7 @@ import {
   StandingsList,
   WinnerBanner,
 } from '@/components/game-parts';
+import { plural, t } from '@/i18n';
 import { Notice } from '@/components/overlay';
 import { Body, Button, Label, Row, Screen, SectionHead, Segmented, Stepper } from '@/components/ui';
 import {
@@ -121,7 +122,10 @@ export default function CorazonesGame() {
   return (
     <Screen
       title={game.title}
-      meta={`Corazones · ronda ${Math.min(roundNo, game.totalRounds)} de ${game.totalRounds}`}
+      meta={t(
+        `Corazones · ronda ${Math.min(roundNo, game.totalRounds)} de ${game.totalRounds}`,
+        `Hearts · round ${Math.min(roundNo, game.totalRounds)} of ${game.totalRounds}`,
+      )}
       right={<GameMenu game={game} />}
       footer={
         !showEditor ? null : phase === 'bids' ? (
@@ -131,17 +135,17 @@ export default function CorazonesGame() {
                 tone="bad"
                 text={
                   repartidor
-                    ? `${repartidor.name} reparte: la suma no puede dar ${cards}`
-                    : `La suma no puede dar ${cards}`
+                    ? t(`${repartidor.name} reparte: la suma no puede dar ${cards}`, `${repartidor.name} deals: the total can’t be ${cards}`)
+                    : t(`La suma no puede dar ${cards}`, `The total can’t be ${cards}`)
                 }
               />
             ) : (
-              <Notice text={`${totalBids} de ${cards} pedidos`} tone={totalBids === cards ? 'ok' : 'muted'} />
+              <Notice text={t(`${totalBids} de ${cards} pedidos`, `${totalBids} of ${cards} bid`)} tone={totalBids === cards ? 'ok' : 'muted'} />
             )}
             <Row style={{ gap: space.sm }}>
-              {editingNow ? <Button label="Cancelar" variant="outline" style={{ width: 120 }} onPress={reset} /> : null}
+              {editingNow ? <Button label={t('Cancelar', 'Cancel')} variant="outline" style={{ width: 120 }} onPress={reset} /> : null}
               <Button
-                label="Cargar bazas"
+                label={t('Cargar bazas', 'Enter tricks')}
                 trailingIcon="arrowRight"
                 disabled={blocked}
                 style={{ flex: 1 }}
@@ -153,12 +157,12 @@ export default function CorazonesGame() {
           <View style={{ gap: space.sm }}>
             <Notice
               tone={complete ? 'ok' : 'muted'}
-              text={complete ? `${cards} de ${cards} bazas cargadas` : `${totalTricks} de ${cards} bazas cargadas`}
+              text={t(`${complete ? cards : totalTricks} de ${cards} bazas cargadas`, `${complete ? cards : totalTricks} of ${cards} tricks entered`)}
             />
             <Row style={{ gap: space.sm }}>
-              <Button label="Pedidos" variant="outline" icon="chevronLeft" style={{ width: 130 }} onPress={() => setPhase('bids')} />
+              <Button label={t('Pedidos', 'Bids')} variant="outline" icon="chevronLeft" style={{ width: 130 }} onPress={() => setPhase('bids')} />
               <Button
-                label={editingNow ? `Guardar ronda ${roundNo}` : `Cerrar ronda ${roundNo}`}
+                label={editingNow ? t(`Guardar ronda ${roundNo}`, `Save round ${roundNo}`) : t(`Cerrar ronda ${roundNo}`, `Close round ${roundNo}`)}
                 disabled={!complete}
                 style={{ flex: 1 }}
                 onPress={commit}
@@ -183,10 +187,10 @@ export default function CorazonesGame() {
       <StandingsList
         rows={rows}
         players={game.players}
-        leaderKicker={game.finishedAt ? 'Ganó' : 'Va ganando'}
+        leaderKicker={game.finishedAt ? t('Ganó', 'Winner') : t('Va ganando', 'Leading')}
         note={(p) => {
           const hits = game.rounds.filter((r) => r.bids[p.id] === r.tricks[p.id]).length;
-          return roundsDone ? `${hits} de ${roundsDone} cumplidos` : null;
+          return roundsDone ? t(`${hits} de ${roundsDone} cumplidos`, `${hits} of ${roundsDone} made`) : null;
         }}
       />
 
@@ -196,17 +200,17 @@ export default function CorazonesGame() {
 
           {isBonusRound(game, roundNo) ? (
             <BonusCard
-              kicker="Bonus activo"
-              title={`Acierto +${bonus}`}
-              note={`Desde la ronda ${game.bonusFromRound ?? roundNo} hasta el final`}
+              kicker={t('Bonus activo', 'Bonus on')}
+              title={t(`Acierto +${bonus}`, `Made bid +${bonus}`)}
+              note={t(`Desde la ronda ${game.bonusFromRound ?? roundNo} hasta el final`, `From round ${game.bonusFromRound ?? roundNo} to the end`)}
             />
           ) : null}
 
           <Segmented
             style={{ marginTop: space.lg }}
             options={[
-              { value: 'bids', label: 'Pedidos', meta: `${totalBids}/${cards}` },
-              { value: 'tricks', label: 'Bazas', meta: `${totalTricks}/${cards}` },
+              { value: 'bids', label: t('Pedidos', 'Bids'), meta: `${totalBids}/${cards}` },
+              { value: 'tricks', label: t('Bazas', 'Tricks'), meta: `${totalTricks}/${cards}` },
             ]}
             value={phase}
             onChange={(v) => setPhase(v)}
@@ -214,12 +218,12 @@ export default function CorazonesGame() {
 
           <SectionHead
             style={{ marginTop: space.xl }}
-            title={phase === 'bids' ? 'Pedidos' : 'Bazas hechas'}
-            meta={`${cards} ${cards === 1 ? 'carta' : 'cartas'} · acierto +${bonus}`}
+            title={phase === 'bids' ? t('Pedidos', 'Bids') : t('Bazas hechas', 'Tricks taken')}
+            meta={`${cards} ${plural(cards, ['carta', 'cartas'], ['card', 'cards'])} · ${t('acierto', 'made bid')} +${bonus}`}
           />
           <Body color={c.muted} style={{ fontSize: 13.5, marginTop: -space.sm, marginBottom: space.sm }}>
-            {editingNow ? 'Editando una ronda cerrada · ' : ''}
-            {repartidor ? `Reparte ${repartidor.name} y pide último` : 'Sin jugadores'}
+            {editingNow ? t('Editando una ronda cerrada · ', 'Editing a closed round · ') : ''}
+            {repartidor ? t(`Reparte ${repartidor.name} y pide último`, `${repartidor.name} deals and bids last`) : t('Sin jugadores', 'No players')}
           </Body>
 
           {order.map((p) => {
@@ -234,7 +238,7 @@ export default function CorazonesGame() {
                 name={p.name}
                 color={playerColor(colorIndex, scheme)}
                 tag={isDealer ? 'reparte' : undefined}
-                caption={phase === 'tricks' ? `Pidió ${bid} · ${preview >= 0 ? '+' : ''}${preview}` : undefined}
+                caption={phase === 'tricks' ? `${t('Pidió', 'Bid')} ${bid} · ${preview >= 0 ? '+' : ''}${preview}` : undefined}
                 captionColor={phase === 'tricks' ? (bid === tricks ? c.ok : c.bad) : undefined}
                 right={
                   phase === 'bids' ? (
@@ -243,8 +247,8 @@ export default function CorazonesGame() {
                       onChange={(n) => set('bids', p.id, n)}
                       min={0}
                       max={cards}
-                      labelMinus={`Un pedido menos para ${p.name}`}
-                      labelPlus={`Un pedido más para ${p.name}`}
+                      labelMinus={t(`Un pedido menos para ${p.name}`, `One less bid for ${p.name}`)}
+                      labelPlus={t(`Un pedido más para ${p.name}`, `One more bid for ${p.name}`)}
                     />
                   ) : (
                     <Stepper
@@ -252,8 +256,8 @@ export default function CorazonesGame() {
                       onChange={(n) => set('tricks', p.id, n)}
                       min={0}
                       max={cards}
-                      labelMinus={`Una baza menos para ${p.name}`}
-                      labelPlus={`Una baza más para ${p.name}`}
+                      labelMinus={t(`Una baza menos para ${p.name}`, `One less trick for ${p.name}`)}
+                      labelPlus={t(`Una baza más para ${p.name}`, `One more trick for ${p.name}`)}
                     />
                   )
                 }
@@ -265,7 +269,7 @@ export default function CorazonesGame() {
 
       {roundsDone ? (
         <View style={{ marginTop: space.huge }}>
-          <SectionHead title="Historial" meta="mantené pulsado para editar" />
+          <SectionHead title={t('Historial', 'History')} meta={t('mantené pulsado para editar', 'press and hold to edit')} />
           <HistoryTable
             players={game.players}
             onLongPressRow={startEdit}
@@ -273,7 +277,7 @@ export default function CorazonesGame() {
               game.players.map((p) => `${r.bids[p.id]}/${r.tricks[p.id]} · ${roundScore(game, r, p.id, ri + 1)}`),
             )}
           />
-          <Label style={{ marginTop: space.sm }}>pedido / hechas · puntos de la ronda</Label>
+          <Label style={{ marginTop: space.sm }}>{t('pedido / hechas · puntos de la ronda', 'bid / taken · round points')}</Label>
         </View>
       ) : null}
     </Screen>

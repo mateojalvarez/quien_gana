@@ -14,6 +14,7 @@ import { cors, json } from '../_compartido/cors.ts';
 import { secretsQueFaltan } from '../_compartido/amigo/config.ts';
 import { deHex, descifrarDestino } from '../_compartido/amigo/cripto.ts';
 import { dormir, mandarUno, RESPIRO_MS, type Miembro } from '../_compartido/amigo/envio.ts';
+import { idioma } from '../_compartido/amigo/plantilla.ts';
 import { abrirCartero } from '../_compartido/amigo/mail.ts';
 
 /** Para que el botón de reenviar no sea un cañón de spam. */
@@ -38,6 +39,8 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => ({}));
   const drawId: string | undefined = body?.drawId;
+  // Idioma de la app de quien manda: decide el idioma del mail. Sin él, español.
+  const lang = idioma(body?.lang);
   const memberId: string | undefined = body?.memberId;
   if (!drawId) return json({ error: 'falta_draw_id' }, 400);
 
@@ -99,7 +102,7 @@ Deno.serve(async (req) => {
         continue;
       }
       const destinoId = await descifrarDestino(m.id, deHex(a.nonce), deHex(a.target_enc), a.key_version);
-      const r = await mandarUno(admin, cartero, sorteo, m, nombre.get(destinoId) ?? 'tu amigo invisible');
+      const r = await mandarUno(admin, cartero, sorteo, m, nombre.get(destinoId) ?? (lang === 'en' ? 'your Secret Santa' : 'tu amigo invisible'), lang);
       if (r.ok) enviados++;
       else fallidos.push({ memberId: m.id, name: m.name, error: r.error });
       await dormir(RESPIRO_MS);

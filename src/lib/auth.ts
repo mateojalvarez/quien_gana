@@ -5,6 +5,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
+import { t } from '@/i18n';
 import { useGames } from '@/store/games';
 
 import { withLocalGamesPreserved } from './session-flags';
@@ -107,7 +108,7 @@ async function runBrowserFlow(url: string) {
   const errorDescription = queryParams?.error_description;
   if (errorDescription) throw new Error(String(errorDescription));
   const code = queryParams?.code;
-  if (typeof code !== 'string') throw new Error('No se recibió el código de autorización');
+  if (typeof code !== 'string') throw new Error(t('No se recibió el código de autorización', 'No authorization code was received'));
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) throw error;
   return true;
@@ -182,7 +183,7 @@ export async function mergeOtherAccountIntoCurrent(
   signInToOther: () => Promise<string | null | boolean | void>,
 ) {
   const keep = (await supabase.auth.getSession()).data.session;
-  if (!keep) throw new Error('No hay una sesión activa.');
+  if (!keep) throw new Error(t('No hay una sesión activa.', 'There’s no active session.'));
 
   let sourceAccessToken = '';
   let appleAuthorizationCode: string | null = null;
@@ -193,7 +194,7 @@ export async function mergeOtherAccountIntoCurrent(
 
     const other = (await supabase.auth.getSession()).data.session;
     if (!other || other.user.id === keep.user.id) {
-      throw new Error('No se completó el ingreso a la otra cuenta.');
+      throw new Error(t('No se completó el ingreso a la otra cuenta.', 'Signing in to the other account didn’t finish.'));
     }
     sourceAccessToken = other.access_token;
 
@@ -243,10 +244,10 @@ export async function deleteAccount() {
 export function displayName(user: User | null | undefined, nickname?: string | null) {
   if (!user) return '';
   if (nickname?.trim()) return nickname.trim();
-  if (user.is_anonymous) return 'Invitado';
+  if (user.is_anonymous) return t('Invitado', 'Guest');
   const m = user.user_metadata ?? {};
   const ident = identityProfile(user);
-  return (m.full_name || m.name || ident.name || user.email?.split('@')[0] || 'Jugador') as string;
+  return (m.full_name || m.name || ident.name || user.email?.split('@')[0] || t('Jugador', 'Player')) as string;
 }
 
 /** Nombre y foto que trajo una cuenta vinculada (quedan en identities, no en metadata). */

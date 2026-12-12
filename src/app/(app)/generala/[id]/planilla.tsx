@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Body, Button, Label, Num, Row, Screen, Title } from '@/components/ui';
 import { CATEGORIAS, posiciones, rondas, total, type Planilla } from '@/features/generala/rules';
 import { useGames } from '@/store/games';
@@ -16,8 +17,8 @@ export default function PlanillaGenerala() {
 
   if (!juego || juego.kind !== 'generala') {
     return (
-      <Screen title="Planilla">
-        <Body color={c.muted}>Esta partida ya no está.</Body>
+      <Screen title={t('Planilla', 'Scoresheet')}>
+        <Body color={c.muted}>{t('Esta partida ya no está.', 'This game no longer exists.')}</Body>
       </Screen>
     );
   }
@@ -32,15 +33,15 @@ export default function PlanillaGenerala() {
 
   return (
     <Screen
-      title="Planilla"
-      meta={`Generala · ronda ${ronda} de ${rondas}`}
-      footer={<Button label="Volver a los dados" onPress={() => router.back()} />}
+      title={t('Planilla', 'Scoresheet')}
+      meta={t(`Generala · ronda ${ronda} de ${rondas}`, `Generala · round ${ronda} of ${rondas}`)}
+      footer={<Button label={t('Volver a los dados', 'Back to the dice')} onPress={() => router.back()} />}
     >
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: space.lg }}>
         <View>
           {/* Encabezados */}
           <Row style={{ height: 40 }}>
-            <Label style={{ width: 120 }}>Categoría</Label>
+            <Label style={{ width: 120 }}>{t('Categoría', 'Category')}</Label>
             {game.players.map((p) => (
               <View
                 key={p.id}
@@ -131,17 +132,17 @@ export default function PlanillaGenerala() {
         <Label color={c.ink} style={{ fontSize: 12.5 }}>
           S
         </Label>{' '}
-        servida en el primer tiro ·{' '}
+        {t('servida en el primer tiro', 'first roll')} ·{' '}
         <Label color={c.bad} style={{ fontSize: 12.5 }}>
           ×
         </Label>{' '}
-        tachada
+        {t('tachada', 'crossed out')}
       </Body>
 
       {game.finishedAt ? (
         <View style={{ marginTop: space.lg, gap: space.xs }}>
           <Title style={{ fontSize: 18 }}>Ganó {posiciones(game.players, sheets)[0]?.name}</Title>
-          {game.servedWinner ? <Label>Con generala servida.</Label> : null}
+          {game.servedWinner ? <Label>{t('Con generala servida.', 'With a first-roll generala.')}</Label> : null}
         </View>
       ) : null}
 

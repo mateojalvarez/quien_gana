@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { Notice, useOverlay } from '@/components/overlay';
@@ -33,8 +34,9 @@ export default function ArmarEquipos() {
 
   const porEquipo = useMemo(() => {
     if (gente.length < cantidad) return null;
-    const t = tamanos(gente.length, cantidad);
-    return t[0] === t[t.length - 1] ? `${t[0]} por equipo` : `${t[t.length - 1]} o ${t[0]} por equipo`;
+    const tam = tamanos(gente.length, cantidad);
+    const cuantos = tam[0] === tam[tam.length - 1] ? `${tam[0]}` : `${tam[tam.length - 1]} ${t('o', 'or')} ${tam[0]}`;
+    return `${cuantos} ${t('por equipo', 'per team')}`;
   }, [gente.length, cantidad]);
 
   const nombrePorId = useMemo(() => new Map(gente.map((p) => [p.id, p.name])), [gente]);
@@ -52,17 +54,20 @@ export default function ArmarEquipos() {
     const elegir = (titulo: string, entre: Persona[]) =>
       overlay.pick<Persona>(titulo, entre.map((p) => ({ label: p.name, value: p })));
 
-    const a = await elegir('¿Quién?', gente);
+    const a = await elegir(t('¿Quién?', 'Who?'), gente);
     if (!a) return;
     const yaCon = new Set(
       restricciones.filter((r) => r.a === a.id || r.b === a.id).map((r) => (r.a === a.id ? r.b : r.a)),
     );
     const posibles = gente.filter((p) => p.id !== a.id && !yaCon.has(p.id));
     if (posibles.length === 0) {
-      await overlay.notice({ title: `${a.name} ya no puede estar con nadie más`, message: 'Ya tiene una restricción con cada uno.' });
+      await overlay.notice({
+        title: t(`${a.name} ya no puede estar con nadie más`, `${a.name} can’t be kept apart from anyone else`),
+        message: t('Ya tiene una restricción con cada uno.', 'They already have a restriction with everyone.'),
+      });
       return;
     }
-    const b = await elegir(`${a.name} no puede estar con…`, posibles);
+    const b = await elegir(t(`${a.name} no puede estar con…`, `${a.name} can’t be with…`), posibles);
     if (!b) return;
     haptic.light();
     agregarRestriccion(a.id, b.id);
@@ -84,9 +89,9 @@ export default function ArmarEquipos() {
     haptic.warning();
     setAviso(r.detalle);
     await overlay.notice({
-      title: r.motivo === 'imposible' ? 'Así no se puede' : 'No lo pude resolver',
+      title: r.motivo === 'imposible' ? t('Así no se puede', 'That won’t work') : t('No lo pude resolver', 'I couldn’t solve it'),
       message: r.detalle,
-      okLabel: 'Cambiar algo',
+      okLabel: t('Cambiar algo', 'Change something'),
     });
   }
 
@@ -94,8 +99,8 @@ export default function ArmarEquipos() {
 
   return (
     <Screen
-      title="Equipos"
-      meta="Generador"
+      title={t('Equipos', 'Teams')}
+      meta={t('Generador', 'Generator')}
       decor={
         <View style={{ position: 'absolute', right: -4, top: 8 }} pointerEvents="none">
           <Clay name="esferas" size={112} />
@@ -103,10 +108,10 @@ export default function ArmarEquipos() {
       }
       footer={
         <Button
-          label="Generar equipos"
+          label={t('Generar equipos', 'Make teams')}
           trailingIcon="arrowRight"
           disabled={!puedeArmar}
-          meta={puedeArmar ? undefined : `Mínimo ${Math.max(2, cantidad)}`}
+          meta={puedeArmar ? undefined : t(`Mínimo ${Math.max(2, cantidad)}`, `At least ${Math.max(2, cantidad)}`)}
           onPress={generar}
         />
       }
@@ -127,9 +132,9 @@ export default function ArmarEquipos() {
             value={nombre}
             onChangeText={setNombre}
             onSubmitEditing={sumar}
-            placeholder="Agregar nombre"
+            placeholder={t('Agregar nombre', 'Add name')}
             placeholderTextColor={c.hint}
-            accessibilityLabel="Nombre del participante"
+            accessibilityLabel={t('Nombre del participante', 'Participant name')}
             returnKeyType="next"
             // el teclado NO se cierra al agregar: cargar ocho nombres seguidos
             // es el caso normal de esta pantalla
@@ -141,7 +146,7 @@ export default function ArmarEquipos() {
         </Row>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Agregar participante"
+          accessibilityLabel={t('Agregar participante', 'Add participant')}
           accessibilityState={{ disabled: !nombre.trim() }}
           disabled={!nombre.trim()}
           onPress={sumar}
@@ -162,7 +167,7 @@ export default function ArmarEquipos() {
       {grupo && playerNames(grupo, locals[grupo.id] ?? []).length > 0 ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Traer los integrantes de ${grupo.name}`}
+          accessibilityLabel={t(`Traer los integrantes de ${grupo.name}`, `Bring in the members of ${grupo.name}`)}
           onPress={() => {
             haptic.tap();
             agregarVarios(playerNames(grupo, locals[grupo.id] ?? []));
@@ -172,7 +177,7 @@ export default function ArmarEquipos() {
           <Row style={{ gap: 6 }}>
             <Icon name="users" size={16} color={c.ink} />
             <Label color={c.ink} style={{ textDecorationLine: 'underline' }}>
-              Traer los de {grupo.name}
+              {t(`Traer los de ${grupo.name}`, `Bring in ${grupo.name}`)}
             </Label>
           </Row>
         </Pressable>
@@ -180,13 +185,13 @@ export default function ArmarEquipos() {
 
       {/* Participantes */}
       <Row style={{ marginTop: space.xl, justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Title style={{ fontSize: 20 }}>Participantes</Title>
+        <Title style={{ fontSize: 20 }}>{t('Participantes', 'Participants')}</Title>
         <Label style={{ fontVariant: ['tabular-nums'] }}>{gente.length}</Label>
       </Row>
 
       {gente.length === 0 ? (
         <Body color={c.muted} style={{ marginTop: space.sm }}>
-          Cargá a los que van a jugar y después elegí en cuántos equipos repartirlos.
+          {t('Cargá a los que van a jugar y después elegí en cuántos equipos repartirlos.', 'Add who’s playing, then choose how many teams to split them into.')}
         </Body>
       ) : (
         <Row style={{ marginTop: space.md, flexWrap: 'wrap', gap: space.sm }}>
@@ -208,7 +213,7 @@ export default function ArmarEquipos() {
               </Label>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Quitar a ${p.name}`}
+                accessibilityLabel={t(`Quitar a ${p.name}`, `Remove ${p.name}`)}
                 hitSlop={6}
                 onPress={() => {
                   haptic.light();
@@ -227,13 +232,13 @@ export default function ArmarEquipos() {
       {/* Cantidad de equipos */}
       <Row style={{ marginTop: space.xl, justifyContent: 'space-between', minHeight: touch + 8, gap: space.lg }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Title style={{ fontSize: 16 }}>Cantidad de equipos</Title>
-          <Label>{porEquipo ?? 'Falta gente'}</Label>
+          <Title style={{ fontSize: 16 }}>{t('Cantidad de equipos', 'Number of teams')}</Title>
+          <Label>{porEquipo ?? t('Falta gente', 'Not enough people')}</Label>
         </View>
         <Row style={{ gap: space.md }}>
           <Redondo
             icon="minus"
-            label="Un equipo menos"
+            label={t('Un equipo menos', 'One team less')}
             disabled={cantidad <= LIMITES.minEquipos}
             onPress={() => setCantidad(cantidad - 1)}
           />
@@ -242,7 +247,7 @@ export default function ArmarEquipos() {
           </Label>
           <Redondo
             icon="plus"
-            label="Un equipo más"
+            label={t('Un equipo más', 'One team more')}
             relleno
             disabled={cantidad >= LIMITES.maxEquipos}
             onPress={() => setCantidad(cantidad + 1)}
@@ -252,7 +257,7 @@ export default function ArmarEquipos() {
 
       {/* Restricciones */}
       <Row style={{ marginTop: space.xl, justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Title style={{ fontSize: 20 }}>No pueden estar juntos</Title>
+        <Title style={{ fontSize: 20 }}>{t('No pueden estar juntos', 'Keep apart')}</Title>
         <Label style={{ fontVariant: ['tabular-nums'] }}>{restricciones.length}</Label>
       </Row>
 
@@ -275,7 +280,10 @@ export default function ArmarEquipos() {
             <View style={{ flex: 1 }} />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Quitar la restricción entre ${nombrePorId.get(r.a)} y ${nombrePorId.get(r.b)}`}
+              accessibilityLabel={t(
+                  `Quitar la restricción entre ${nombrePorId.get(r.a)} y ${nombrePorId.get(r.b)}`,
+                  `Remove the restriction between ${nombrePorId.get(r.a)} and ${nombrePorId.get(r.b)}`,
+                )}
               onPress={() => {
                 haptic.light();
                 quitarRestriccion(r.a, r.b);
@@ -290,7 +298,7 @@ export default function ArmarEquipos() {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Agregar restricción"
+          accessibilityLabel={t('Agregar restricción', 'Add restriction')}
           accessibilityState={{ disabled: gente.length < 2 }}
           disabled={gente.length < 2}
           onPress={nuevaRestriccion}

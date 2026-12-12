@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Share, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
+import { t } from '@/i18n';
 import { useOverlay } from '@/components/overlay';
 import { Avatar, Body, Button, Label, Row, Rule, Screen, Spinner, Title } from '@/components/ui';
 import { currentInvite } from '@/features/grupos/api';
@@ -17,9 +18,9 @@ import { useTheme } from '@/theme/use-theme';
 function diasRestantes(expiresAt: string): string {
   const ms = new Date(expiresAt).getTime() - Date.now();
   const dias = Math.ceil(ms / 86_400_000);
-  if (dias <= 0) return 'Vencida';
-  if (dias === 1) return 'Vence mañana';
-  return `Vence en ${dias} días`;
+  if (dias <= 0) return t('Vencida', 'Expired');
+  if (dias === 1) return t('Vence mañana', 'Expires tomorrow');
+  return t(`Vence en ${dias} días`, `Expires in ${dias} days`);
 }
 
 export default function Invitar() {
@@ -63,26 +64,26 @@ export default function Invitar() {
     // La hoja de compartir es del sistema por necesidad: es la única forma de
     // pasarle un enlace a otra app. No es UI nuestra que se pueda reemplazar.
     await Share.share({
-      message: `Te invito a "${group.name}" en ¿Quién gana?\n${url}`,
+      message: t(`Te invito a "${group.name}" en ¿Quién gana?\n${url}`, `Join "${group.name}" on ¿Quién gana?\n${url}`),
       url,
     }).catch(() => {});
   }
 
   async function agregarSinCuenta() {
     const nombre = await overlay.prompt({
-      title: 'Agregar sin cuenta',
-      message: 'Queda guardado sólo en tu teléfono. Los demás del grupo no lo ven.',
+      title: t('Agregar sin cuenta', 'Add without account'),
+      message: t('Queda guardado sólo en tu teléfono. Los demás del grupo no lo ven.', 'Saved only on your device. Others in the group won’t see them.'),
       placeholder: 'Juan',
-      confirmLabel: 'Agregar',
+      confirmLabel: t('Agregar', 'Add'),
     });
     if (nombre) addLocal(id, nombre);
   }
 
   return (
-    <Screen title="Invitar" meta={group?.name ?? 'Grupo'}>
+    <Screen title={t('Invitar', 'Invite')} meta={group?.name ?? t('Grupo', 'Group')}>
       {error ? (
         <Body color={c.bad} style={{ marginTop: space.lg }}>
-          No se pudo crear la invitación. Revisá la conexión y volvé a entrar.
+          {t('No se pudo crear la invitación. Revisá la conexión y volvé a entrar.', 'Couldn’t create the invite. Check your connection and come back.')}
         </Body>
       ) : !invite ? (
         <Row style={{ marginTop: space.huge, justifyContent: 'center' }}>
@@ -109,7 +110,10 @@ export default function Invitar() {
             </View>
             <View style={{ flex: 1, gap: 6 }}>
               <Body style={{ fontSize: 14, lineHeight: 19 }}>
-                Que lo escaneen o abran el enlace. Al unirse, aparecen solos en cada juego del grupo.
+                {t(
+              'Que lo escaneen o abran el enlace. Al unirse, aparecen solos en cada juego del grupo.',
+              'Have them scan it or open the link. Once they join, they show up in every group game.',
+            )}
               </Body>
               <Label style={{ fontFamily: fonts.semibold }}>{diasRestantes(invite.expiresAt)}</Label>
             </View>
@@ -130,25 +134,25 @@ export default function Invitar() {
             <Title style={{ flex: 1, fontSize: 15, fontFamily: fonts.semibold }} numberOfLines={1}>
               {formatCode(invite.code)}
             </Title>
-            <Button label={copiado ? 'Copiado' : 'Copiar'} size="sm" variant="color" color={c.wash} onPress={copiar} />
+            <Button label={copiado ? t('Copiado', 'Copied') : t('Copiar', 'Copy')} size="sm" variant="color" color={c.wash} onPress={copiar} />
           </Row>
           <Label style={{ marginTop: space.sm }}>quien-gana.app/g/{invite.code}</Label>
 
-          <Button label="Compartir enlace" icon="arrowRight" style={{ marginTop: space.xl }} onPress={compartir} />
+          <Button label={t('Compartir enlace', 'Share link')} icon="arrowRight" style={{ marginTop: space.xl }} onPress={compartir} />
           <Button
-            label="Agregar a alguien sin cuenta"
+            label={t('Agregar a alguien sin cuenta', 'Add someone without an account')}
             variant="outline"
             size="sm"
             style={{ marginTop: space.sm }}
             onPress={agregarSinCuenta}
           />
           <Label style={{ textAlign: 'center', marginTop: space.sm }}>
-            Sin cuenta: queda guardado sólo en tu teléfono.
+            {t('Sin cuenta: queda guardado sólo en tu teléfono.', 'No account: saved only on your device.')}
           </Label>
 
           {/* Se actualiza sola: el que entra por el enlace aparece acá */}
           <Row style={{ marginTop: space.xxl, justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <Title style={{ fontSize: 19 }}>Ya están adentro</Title>
+            <Title style={{ fontSize: 19 }}>{t('Ya están adentro', 'Already in')}</Title>
             <Label style={{ fontVariant: ['tabular-nums'] }}>{group?.members.length ?? 0}</Label>
           </Row>
           <View style={{ marginTop: space.xs }}>

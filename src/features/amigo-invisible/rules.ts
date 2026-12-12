@@ -1,4 +1,5 @@
 // Validación de la lista antes de sortear. Es puro: la misma cuenta la repite
+import { t } from '../../i18n/core.ts';
 // la Edge Function, porque el cliente no manda y el servidor no confía.
 
 export type Candidato = { id: string; name: string; email: string };
@@ -29,22 +30,22 @@ export type Problema = { ok: true } | { ok: false; detalle: string };
 
 export function validar(gente: Candidato[]): Problema {
   if (gente.length < LIMITES.min) {
-    return { ok: false, detalle: `Hacen falta al menos ${LIMITES.min} participantes.` };
+    return { ok: false, detalle: t(`Hacen falta al menos ${LIMITES.min} participantes.`, `You need at least ${LIMITES.min} participants.`) };
   }
   if (gente.length > LIMITES.max) {
-    return { ok: false, detalle: `Son demasiados: el máximo es ${LIMITES.max}.` };
+    return { ok: false, detalle: t(`Son demasiados: el máximo es ${LIMITES.max}.`, `Too many: the maximum is ${LIMITES.max}.`) };
   }
 
   const sinNombre = gente.find((p) => !p.name.trim());
-  if (sinNombre) return { ok: false, detalle: 'Hay alguien sin nombre.' };
+  if (sinNombre) return { ok: false, detalle: t('Hay alguien sin nombre.', 'Someone has no name.') };
 
   const malo = gente.find((p) => !emailValido(p.email));
-  if (malo) return { ok: false, detalle: `El correo de ${malo.name.trim()} no parece un correo.` };
+  if (malo) return { ok: false, detalle: t(`El correo de ${malo.name.trim()} no parece un correo.`, `${malo.name.trim()}’s email doesn’t look like an email.`) };
 
   const mails = new Set<string>();
   for (const p of gente) {
     const m = normalizarEmail(p.email);
-    if (mails.has(m)) return { ok: false, detalle: `${p.email.trim()} está cargado dos veces.` };
+    if (mails.has(m)) return { ok: false, detalle: t(`${p.email.trim()} está cargado dos veces.`, `${p.email.trim()} is listed twice.`) };
     mails.add(m);
   }
 
@@ -53,7 +54,7 @@ export function validar(gente: Candidato[]): Problema {
     const n = p.name.trim().toLowerCase();
     // Dos "Juan" en la lista no rompen nada, pero el mail que reciben los
     // demás sería ambiguo y arruina el regalo.
-    if (nombres.has(n)) return { ok: false, detalle: `Hay dos personas que se llaman ${p.name.trim()}.` };
+    if (nombres.has(n)) return { ok: false, detalle: t(`Hay dos personas que se llaman ${p.name.trim()}.`, `Two people are named ${p.name.trim()}.`) };
     nombres.add(n);
   }
 

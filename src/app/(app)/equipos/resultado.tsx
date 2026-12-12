@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, Share, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { useOverlay } from '@/components/overlay';
@@ -13,7 +14,7 @@ import { useTheme } from '@/theme/use-theme';
 
 const COLORES = [palette.mostaza, palette.salvia, palette.rosa, palette.tomate, palette.crema, palette.azul];
 
-const nombreEquipo = (i: number) => `Equipo ${i + 1}`;
+const nombreEquipo = (i: number) => t(`Equipo ${i + 1}`, `Team ${i + 1}`);
 
 export default function ResultadoEquipos() {
   const { c } = useTheme();
@@ -27,9 +28,9 @@ export default function ResultadoEquipos() {
 
   if (!equipos) {
     return (
-      <Screen title="Equipos">
+      <Screen title={t('Equipos', 'Teams')}>
         <Body color={c.muted} style={{ marginTop: space.lg }}>
-          No hay equipos armados. Volvé y tocá «Generar equipos».
+          {t('No hay equipos armados. Volvé y tocá «Generar equipos».', 'No teams yet. Go back and tap “Make teams”.')}
         </Body>
       </Screen>
     );
@@ -42,7 +43,7 @@ export default function ResultadoEquipos() {
       setEquipos(r.equipos, r.desbalanceado);
     } else {
       haptic.warning();
-      overlay.notice({ title: 'No se pudo rearmar', message: r.detalle });
+      overlay.notice({ title: t('No se pudo rearmar', 'Couldn’t reshuffle'), message: r.detalle });
     }
   }
 
@@ -52,7 +53,7 @@ export default function ResultadoEquipos() {
       otros.length === 1
         ? otros[0]
         : await overlay.pick<number>(
-            `Mover a ${persona.name}`,
+            t(`Mover a ${persona.name}`, `Move ${persona.name}`),
             otros.map((i) => ({ label: nombreEquipo(i), value: i })),
           );
     if (destino === null) return;
@@ -60,9 +61,15 @@ export default function ResultadoEquipos() {
     const conflictos = choca(persona, equipos![destino], restricciones);
     if (conflictos.length > 0) {
       const ok = await overlay.confirm({
-        title: `${persona.name} no puede estar con ${conflictos.map((p) => p.name).join(' ni ')}`,
-        message: `Si lo movés a ${nombreEquipo(destino)} se rompe una restricción que pusiste.`,
-        confirmLabel: 'Moverlo igual',
+        title: t(
+          `${persona.name} no puede estar con ${conflictos.map((p) => p.name).join(' ni ')}`,
+          `${persona.name} can’t be with ${conflictos.map((p) => p.name).join(' or ')}`,
+        ),
+        message: t(
+          `Si lo movés a ${nombreEquipo(destino)} se rompe una restricción que pusiste.`,
+          `Moving them to ${nombreEquipo(destino)} breaks a restriction you set.`,
+        ),
+        confirmLabel: t('Moverlo igual', 'Move anyway'),
         destructive: true,
       });
       if (!ok) return;
@@ -87,12 +94,12 @@ export default function ResultadoEquipos() {
 
   return (
     <Screen
-      title="Equipos listos"
-      meta={`${total} participantes · ${equipos.length} equipos`}
+      title={t('Equipos listos', 'Teams ready')}
+      meta={t(`${total} participantes · ${equipos.length} equipos`, `${total} participants · ${equipos.length} teams`)}
       right={
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Compartir los equipos"
+          accessibilityLabel={t('Compartir los equipos', 'Share the teams')}
           onPress={compartir}
           style={({ pressed }) => ({
             height: 44,
@@ -105,16 +112,16 @@ export default function ResultadoEquipos() {
           })}
         >
           <Label color={c.ink} style={{ fontSize: 15 }}>
-            Compartir
+            {t('Compartir', 'Share')}
           </Label>
         </Pressable>
       }
       footer={
         <Row style={{ gap: space.md }}>
-          <Button label="Mezclar de nuevo" icon="barajar" variant="outline" style={{ flex: 1 }} onPress={mezclar} />
+          <Button label={t('Mezclar de nuevo', 'Shuffle again')} icon="barajar" variant="outline" style={{ flex: 1 }} onPress={mezclar} />
           {equipos.length === 2 ? (
             <Button
-              label="Usar en Truco"
+              label={t('Usar en Truco', 'Use in Truco')}
               style={{ flex: 1 }}
               onPress={() =>
                 router.push(
@@ -132,15 +139,24 @@ export default function ResultadoEquipos() {
           <Icon name={rotas.length ? 'close' : 'check'} size={16} color={rotas.length ? c.bad : c.ok} strokeWidth={2.8} />
           <Label color={rotas.length ? c.bad : c.ok} style={{ flex: 1 }}>
             {rotas.length
-              ? `Quedó ${rotas.length === 1 ? 'una restricción rota' : `${rotas.length} restricciones rotas`} porque moviste gente a mano`
-              : `Se ${restricciones.length === 1 ? 'respetó la restricción' : `respetaron las ${restricciones.length} restricciones`}`}
+              ? t(
+                  `Quedó ${rotas.length === 1 ? 'una restricción rota' : `${rotas.length} restricciones rotas`} porque moviste gente a mano`,
+                  `${rotas.length === 1 ? 'One restriction is' : `${rotas.length} restrictions are`} broken because you moved people by hand`,
+                )
+              : t(
+                  `Se ${restricciones.length === 1 ? 'respetó la restricción' : `respetaron las ${restricciones.length} restricciones`}`,
+                  restricciones.length === 1 ? 'The restriction was respected' : `All ${restricciones.length} restrictions were respected`,
+                )}
           </Label>
         </Row>
       ) : null}
 
       {desbalanceado ? (
         <Body color={c.muted} style={{ marginTop: space.sm, fontSize: 14 }}>
-          Con esas restricciones no se podían armar parejos, así que quedaron de distinto tamaño.
+          {t(
+            'Con esas restricciones no se podían armar parejos, así que quedaron de distinto tamaño.',
+            'Those restrictions didn’t allow even teams, so they’re different sizes.',
+          )}
         </Body>
       ) : null}
 
@@ -168,7 +184,7 @@ export default function ResultadoEquipos() {
                 <Pressable
                   key={p.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`Mover a ${p.name} a otro equipo`}
+                  accessibilityLabel={t(`Mover a ${p.name} a otro equipo`, `Move ${p.name} to another team`)}
                   onPress={() => tocar(p, i)}
                   style={({ pressed }) => ({
                     minHeight: 44,
@@ -204,7 +220,7 @@ export default function ResultadoEquipos() {
               ))}
               {eq.length === 0 ? (
                 <Label color={onPlayerColor} style={{ paddingVertical: space.sm }}>
-                  Vacío
+                  {t('Vacío', 'Empty')}
                 </Label>
               ) : null}
             </Row>
@@ -213,7 +229,10 @@ export default function ResultadoEquipos() {
       </View>
 
       <Body color={c.muted} style={{ marginTop: space.md, fontSize: 13, lineHeight: 18 }}>
-        Tocá un nombre para pasarlo a otro equipo. Si rompe una restricción, te avisamos antes de moverlo.
+        {t(
+          'Tocá un nombre para pasarlo a otro equipo. Si rompe una restricción, te avisamos antes de moverlo.',
+          'Tap a name to move it to another team. If it breaks a restriction, we’ll warn you first.',
+        )}
       </Body>
 
       <View style={{ height: space.huge }} />

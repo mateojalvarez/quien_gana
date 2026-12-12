@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { plural, t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
@@ -12,6 +13,7 @@ import { haptic } from '@/lib/haptics';
 import { favoriteTools, useCatalog } from '@/store/catalog';
 import { border, fonts, palette, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
+import { columnStyle } from '@/theme/layout';
 
 /** Sin tildes ni mayúsculas, para que "reaccion" encuentre "Reacción". */
 const plano = (s: string) =>
@@ -57,11 +59,12 @@ export default function Juegos() {
         contentContainerStyle={{
           paddingTop: space.lg,
           paddingBottom: insets.bottom + TAB_BAR_SPACE,
+          ...columnStyle(),
         }}
       >
         <View style={{ paddingHorizontal: space.xl, gap: 2 }}>
           <Label>
-            {jugables.length} herramientas · {favs} {favs === 1 ? 'favorita' : 'favoritas'}
+            {jugables.length} {t('herramientas', 'tools')} · {favs} {plural(favs, ['favorita', 'favoritas'], ['favorite', 'favorites'])}
           </Label>
           <Display>Quién gana</Display>
         </View>
@@ -85,8 +88,8 @@ export default function Juegos() {
           <TextInput
             value={busqueda}
             onChangeText={setBusqueda}
-            placeholder="Buscar"
-            accessibilityLabel="Buscar juegos"
+            placeholder={t('Buscar', 'Search')}
+            accessibilityLabel={t('Buscar juegos', 'Search games')}
             placeholderTextColor={c.hint}
             returnKeyType="search"
             autoCorrect={false}
@@ -96,7 +99,7 @@ export default function Juegos() {
           {busqueda ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Borrar búsqueda"
+              accessibilityLabel={t('Borrar búsqueda', 'Clear search')}
               hitSlop={8}
               onPress={() => setBusqueda('')}
               style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
@@ -113,7 +116,7 @@ export default function Juegos() {
           contentContainerStyle={{ paddingHorizontal: space.xl, gap: space.sm }}
           style={{ marginTop: space.md }}
         >
-          <Chip label="Todos" active={filtro === 'todos'} onPress={() => setFiltro('todos')} />
+          <Chip label={t('Todos', 'All')} active={filtro === 'todos'} onPress={() => setFiltro('todos')} />
           {CATEGORIAS.map((cat) => (
             <Chip key={cat.value} label={cat.label} active={filtro === cat.value} onPress={() => setFiltro(cat.value)} />
           ))}
@@ -123,7 +126,7 @@ export default function Juegos() {
           <View style={{ paddingHorizontal: space.xl, marginTop: space.xxl, alignItems: 'center', gap: space.md }}>
             <Clay name="asteriscoSalvia" size={96} />
             <Body color={c.muted} style={{ textAlign: 'center' }}>
-              No hay nada con ese nombre.
+              {t('No hay nada con ese nombre.', 'Nothing matches that name.')}
             </Body>
           </View>
         ) : (
@@ -175,7 +178,7 @@ function Fila({
           La estrella y el botón quedan afuera para no comerse el toque. */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={pronto ? `${tool.name}: todavía no está` : `${tool.cta} ${tool.name}`}
+        accessibilityLabel={pronto ? t(`${tool.name}: todavía no está`, `${tool.name}: coming soon`) : `${tool.cta} ${tool.name}`}
         accessibilityState={{ disabled: pronto }}
         disabled={pronto}
         onPress={() => {
@@ -216,12 +219,12 @@ function Fila({
       </Pressable>
 
       {pronto ? (
-        <Tag label="Pronto" bg={c.wash} color={c.muted} />
+        <Tag label={t('Pronto', 'Soon')} bg={c.wash} color={c.muted} />
       ) : (
         <>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${favorito ? 'Quitar de favoritos' : 'Marcar como favorito'}: ${tool.name}`}
+            accessibilityLabel={`${favorito ? t('Quitar de favoritos', 'Remove from favorites') : t('Marcar como favorito', 'Add to favorites')}: ${tool.name}`}
             accessibilityState={{ selected: favorito }}
             onPress={onToggle}
             style={({ pressed }) => ({

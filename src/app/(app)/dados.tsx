@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { plural, t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Button, Card, Display, Label, Num, Row, Screen, SectionHead, Stepper } from '@/components/ui';
 import { haptic } from '@/lib/haptics';
@@ -96,11 +97,11 @@ export default function Dados() {
 
   return (
     <Screen
-      title="Dados"
-      meta="Tocá los dados o el botón"
-      footer={<Button label="Tirar" meta={`${count}d${faces}`} onPress={doRoll} />}
+      title={t('Dados', 'Dice')}
+      meta={t('Tocá los dados o el botón', 'Tap the dice or the button')}
+      footer={<Button label={t('Tirar', 'Roll')} meta={`${count}d${faces}`} onPress={doRoll} />}
     >
-      <Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${count} dados de ${faces} caras`} onPress={doRoll}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t(`Tirar ${count} dados de ${faces} caras`, `Roll ${count} ${faces}-sided dice`)} onPress={doRoll}>
         <Row style={{ flexWrap: 'wrap', gap: space.md, justifyContent: 'center', paddingVertical: space.xl }}>
           {values.map((v, i) => (
             <Die key={i} value={v} faces={faces} size={size} rolling={rolling} color={DIE_COLORS[i % DIE_COLORS.length]} />
@@ -112,7 +113,7 @@ export default function Dados() {
       <Card color={c.inverseBg} style={{ paddingHorizontal: space.xl, paddingVertical: space.lg }}>
         <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
           <View>
-            <Label color={c.inverseInk}>Total</Label>
+            <Label color={c.inverseInk}>{t('Total', 'Total')}</Label>
             <Label color={c.inverseInk} style={{ fontFamily: fonts.medium, fontSize: 14, opacity: 0.7 }}>
               {values.join(' · ')}
             </Label>
@@ -124,7 +125,7 @@ export default function Dados() {
       </Card>
 
       <View style={{ marginTop: space.huge }}>
-        <Label style={{ marginBottom: space.sm }}>Caras</Label>
+        <Label style={{ marginBottom: space.sm }}>{t('Caras', 'Sides')}</Label>
         <Row style={{ gap: space.sm, flexWrap: 'wrap' }}>
           {FACES.map((f) => {
             const active = f === faces;
@@ -162,9 +163,9 @@ export default function Dados() {
         <Row style={{ justifyContent: 'space-between', marginTop: space.xl }}>
           <View>
             <Label color={c.ink} style={{ fontSize: 16 }}>
-              Cantidad
+              {t('Cantidad', 'How many')}
             </Label>
-            <Label>hasta 6 dados</Label>
+            <Label>{t('hasta 6 dados', 'up to 6 dice')}</Label>
           </View>
           <Stepper
             value={count}
@@ -180,7 +181,7 @@ export default function Dados() {
 
       {history.length ? (
         <View style={{ marginTop: space.huge }}>
-          <SectionHead title="Tiradas" meta={`${history.length} ${history.length === 1 ? 'tirada' : 'tiradas'}`} />
+          <SectionHead title={t('Tiradas', 'Rolls')} meta={`${history.length} ${plural(history.length, ['tirada', 'tiradas'], ['roll', 'rolls'])}`} />
           <View style={{ gap: space.sm }}>
             {history.map((h, i) => (
               <Row
@@ -208,7 +209,7 @@ export default function Dados() {
       ) : (
         <Row style={{ marginTop: space.huge, gap: space.md }}>
           <Clay name="dado" size={64} />
-          <Label style={{ flex: 1 }}>Las tiradas van quedando acá, con el detalle de cada dado.</Label>
+          <Label style={{ flex: 1 }}>{t('Las tiradas van quedando acá, con el detalle de cada dado.', 'Rolls are kept here, with each die’s result.')}</Label>
         </Row>
       )}
     </Screen>

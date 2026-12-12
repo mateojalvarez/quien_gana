@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
+import { plural, t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Body, Button, Card, Label, Row, Screen, Tag, Title } from '@/components/ui';
 import { listSorteos } from '@/features/amigo-invisible/api';
@@ -36,8 +37,8 @@ export default function AmigoInvisible() {
 
   return (
     <Screen
-      title="Amigo invisible"
-      meta="Sorteo por correo"
+      title={t('Amigo invisible', 'Secret Santa')}
+      meta={t('Sorteo por correo', 'Draw by email')}
       decor={
         <View style={{ position: 'absolute', right: -4, top: 8 }} pointerEvents="none">
           <Clay name="regalo" size={104} />
@@ -45,9 +46,9 @@ export default function AmigoInvisible() {
       }
       footer={
         invitado ? (
-          <Button label="Ir a mi perfil" onPress={() => router.push('/perfil')} />
+          <Button label={t('Ir a mi perfil', 'Go to my profile')} onPress={() => router.push('/perfil')} />
         ) : (
-          <Button label="Nuevo sorteo" icon="plus" onPress={() => router.push('/amigo-invisible/nuevo')} />
+          <Button label={t('Nuevo sorteo', 'New draw')} icon="plus" onPress={() => router.push('/amigo-invisible/nuevo')} />
         )
       }
     >
@@ -55,8 +56,12 @@ export default function AmigoInvisible() {
         <View style={{ alignItems: 'center', gap: space.md, marginTop: space.huge }}>
           <Clay name="regalo" size={96} />
           <Body color={c.muted} style={{ textAlign: 'center' }}>
-            Para mandarles correos a los participantes hace falta una cuenta: como invitado no se puede.
-            Vinculá Google o Apple desde tu perfil y volvé.
+            {t(
+              'Para mandarles correos a los participantes hace falta una cuenta: como invitado no se puede. ' +
+                'Vinculá Google o Apple desde tu perfil y volvé.',
+              'Emailing participants needs an account; it can’t be done as a guest. ' +
+                'Link Google or Apple from your profile and come back.',
+            )}
           </Body>
         </View>
       ) : error ? (
@@ -67,8 +72,12 @@ export default function AmigoInvisible() {
         <View style={{ alignItems: 'center', gap: space.md, marginTop: space.huge }}>
           <Clay name="asteriscoSalvia" size={96} />
           <Body color={c.muted} style={{ textAlign: 'center' }}>
-            Cargá a los que participan con su correo. Cada uno recibe por mail a quién le toca, y nadie ve el
-            resultado de los demás — vos tampoco.
+            {t(
+              'Cargá a los que participan con su correo. Cada uno recibe por mail a quién le toca, y nadie ve el ' +
+                'resultado de los demás — vos tampoco.',
+              'Add the participants with their email. Each one gets who they’re giving to by email, and nobody ' +
+                'sees the others’ result — not even you.',
+            )}
           </Body>
         </View>
       ) : (
@@ -81,16 +90,16 @@ export default function AmigoInvisible() {
                     {s.name}
                   </Title>
                   <Label color={c.muted}>
-                    {s.cuantos} {s.cuantos === 1 ? 'participante' : 'participantes'}
+                    {s.cuantos} {plural(s.cuantos, ['participante', 'participantes'], ['participant', 'participants'])}
                     {s.drawnAt ? ` · ${fechaCorta(s.drawnAt)}` : ''}
                   </Label>
                 </View>
                 {s.status === 'drawn' ? (
-                  <Tag label="Sorteado" bg={palette.salvia} color={c.ink} />
+                  <Tag label={t('Sorteado', 'Drawn')} bg={palette.salvia} color={c.ink} />
                 ) : s.status === 'error' ? (
-                  <Tag label="Quedó a medias" bg={c.bad} color={c.onColor} />
+                  <Tag label={t('Quedó a medias', 'Incomplete')} bg={c.bad} color={c.onColor} />
                 ) : (
-                  <Tag label="Borrador" bg={c.wash} color={c.muted} />
+                  <Tag label={t('Borrador', 'Draft')} bg={c.wash} color={c.muted} />
                 )}
               </Row>
             </Card>

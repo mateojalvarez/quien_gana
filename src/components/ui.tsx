@@ -19,8 +19,10 @@ import {
 import { KeyboardAwareScrollView, KeyboardStickyView, KeyboardToolbar } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { border, fonts, onPlayerColor, radius, space, touch } from '@/theme/tokens';
+import { Column } from '@/theme/layout';
 import { useTheme } from '@/theme/use-theme';
 import { Icon, type IconName } from './icons';
 
@@ -182,12 +184,14 @@ export function Screen({
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const pad = padded ? { paddingHorizontal: space.xl } : undefined;
-  const content = padded ? <View style={{ paddingHorizontal: space.xl }}>{children}</View> : children;
+  // En iPad todo va en una columna centrada; en teléfono la columna ocupa todo el ancho.
+  // Sin padding ni scroll, los hijos con `flex: 1` necesitan que la columna también estire.
+  const content = <Column style={padded ? pad : scroll ? undefined : { flex: 1 }}>{children}</Column>;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.sm }}>
       {(title || back || right) && (
-        <View style={[pad, { paddingBottom: space.md }]}>
+        <Column style={[pad, { paddingBottom: space.md }]}>
           {/* Lo absoluto se mide desde el borde del padding, no del contenido: sin esta
               caja, el `right: -4` de cada arcilla la sacaba de la pantalla y se cortaba. */}
           {decor ? (
@@ -204,7 +208,7 @@ export function Screen({
               {back ? (
                 <IconButton
                   name="chevronLeft"
-                  label="Volver"
+                  label={t('Volver', 'Back')}
                   onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
                 />
               ) : (
@@ -221,7 +225,7 @@ export function Screen({
               </Display>
             </View>
           ) : null}
-        </View>
+        </Column>
       )}
 
       {scroll ? (
@@ -254,12 +258,12 @@ export function Screen({
               backgroundColor: c.bg,
             }}
           >
-            {footer}
+            <Column>{footer}</Column>
           </View>
         </KeyboardStickyView>
       ) : null}
 
-      {keyboardToolbar ? <KeyboardToolbar doneText="Listo" /> : null}
+      {keyboardToolbar ? <KeyboardToolbar doneText={t('Listo', 'Done')} /> : null}
     </View>
   );
 }
@@ -536,8 +540,8 @@ export function Stepper({
   max = 99,
   step = 1,
   size = 44,
-  labelMinus = 'Restar',
-  labelPlus = 'Sumar',
+  labelMinus = t('Restar', 'Subtract'),
+  labelPlus = t('Sumar', 'Add'),
   onColored,
 }: {
   value: number;

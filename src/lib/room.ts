@@ -2,6 +2,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { t } from '@/i18n';
 import { aplicarTurno, claveAnuncio, COLLECT_MS, definido, MARCADOR_INICIAL, ranking, resolveRound } from '@/features/pulsador/logic';
 import type { Marcador, Mode, Msg, Player, RoundResult, Rules, Tap, Turn } from '@/features/pulsador/types';
 import { ClockSync, SAMPLE_GOAL, type Estimate } from './clock-sync';
@@ -206,7 +207,7 @@ export function useRoom({ code, name, asHost }: { code: string; name: string; as
           if (!id || seen.has(id)) continue;
           seen.set(id, {
             id,
-            name: (m.name as string) || 'Jugador',
+            name: (m.name as string) || t('Jugador', 'Player'),
             joinedAt: (m.joinedAt as number) ?? 0,
             isHost: Boolean(m.host),
           });

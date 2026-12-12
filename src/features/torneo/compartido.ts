@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+import { t } from '@/i18n';
 import type { TorneoGame } from '@/features/types';
 import { supabase } from '@/lib/supabase';
 import { push } from '@/lib/sync';
@@ -73,7 +74,7 @@ export function useTorneoRemoto(id: string, miId: string | undefined) {
       const rol = await miRol(id, fila.user_id, miId);
       setEstado({ paso: 'listo', juego: fila.data, rol, version: fila.updated_at });
     } catch (e) {
-      setEstado({ paso: 'error', mensaje: (e as Error).message ?? 'Sin conexión' });
+      setEstado({ paso: 'error', mensaje: (e as Error).message ?? t('Sin conexión', 'No connection') });
     }
   }, [id, miId]);
 
@@ -99,7 +100,7 @@ export function useTorneoRemoto(id: string, miId: string | undefined) {
     async (cambio: (g: TorneoGame) => TorneoGame) => {
       for (let intento = 0; intento < 3; intento++) {
         const fila = await leer(id);
-        if (!fila) throw new Error('El torneo ya no existe.');
+        if (!fila) throw new Error(t('El torneo ya no existe.', 'This tournament no longer exists.'));
         const nuevo = cambio(fila.data);
         const { data, error } = await supabase.rpc('update_torneo_data', {
           gid: id,
@@ -112,7 +113,7 @@ export function useTorneoRemoto(id: string, miId: string | undefined) {
           return;
         }
       }
-      throw new Error('Otra persona está cargando resultados a la vez. Probá de nuevo.');
+      throw new Error(t('Otra persona está cargando resultados a la vez. Probá de nuevo.', 'Someone else is entering results at the same time. Try again.'));
     },
     [id, recargar],
   );

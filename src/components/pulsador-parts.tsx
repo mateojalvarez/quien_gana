@@ -20,6 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { ranking } from '@/features/pulsador/logic';
 import type { Marcador, Player, Rules } from '@/features/pulsador/types';
 import { haptic } from '@/lib/haptics';
@@ -30,6 +31,7 @@ import { useTheme } from '@/theme/use-theme';
 import { Clay } from './clay';
 import { Icon } from './icons';
 import { Avatar, Body, Button, Display, Label, Row, Stepper, Title, Toggle } from './ui';
+import { useSheetFrame } from '@/theme/layout';
 
 /* ───────────── Hoja: sala en el mismo wifi ───────────── */
 
@@ -66,6 +68,7 @@ export function HojaSalaCerca({
 }) {
   const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
+  const { frame, bottomPad } = useSheetFrame(insets.bottom, radius.cardLg, space.xl);
   const [elegida, setElegida] = useState(0);
   const sala = salas[Math.min(elegida, salas.length - 1)];
   const y = useSharedValue(600);
@@ -110,7 +113,7 @@ export function HojaSalaCerca({
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'flex-end' }}>
       <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: c.scrim }, scrimEstilo]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={{ flex: 1 }} onPress={cerrar} />
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Cerrar', 'Close')} style={{ flex: 1 }} onPress={cerrar} />
       </Animated.View>
       <GestureDetector gesture={pan}>
         <Animated.View
@@ -121,9 +124,10 @@ export function HojaSalaCerca({
               borderTopRightRadius: radius.cardLg,
               paddingTop: space.md,
               paddingHorizontal: space.xl,
-              paddingBottom: insets.bottom + space.xl,
+              paddingBottom: bottomPad + space.xl,
               alignItems: 'center',
               gap: space.lg,
+              ...frame,
             },
             hojaEstilo,
           ]}
@@ -143,10 +147,10 @@ export function HojaSalaCerca({
           <View style={{ alignItems: 'center', gap: space.xs }}>
             <Row style={{ gap: 6 }}>
               <Icon name="wifi" size={15} color={c.muted} />
-              <Label>En tu misma red</Label>
+              <Label>{t('En tu misma red', 'On your network')}</Label>
             </Row>
             <Display style={{ fontSize: 30, lineHeight: 36, textAlign: 'center' }} numberOfLines={2}>
-              {sala.host} armó una sala
+              {t(`${sala.host} armó una sala`, `${sala.host} started a room`)}
             </Display>
             <Row style={{ gap: space.sm, marginTop: space.xs }}>
               <Avatar name={sala.host} color={playerColor(0, scheme)} size={28} />
@@ -160,7 +164,7 @@ export function HojaSalaCerca({
                 <Pressable
                   key={s.code}
                   accessibilityRole="button"
-                  accessibilityLabel={`Sala de ${s.host}`}
+                  accessibilityLabel={t(`Sala de ${s.host}`, `${s.host}’s room`)}
                   onPress={() => {
                     haptic.tap();
                     setElegida(i);
@@ -183,7 +187,7 @@ export function HojaSalaCerca({
 
           <Animated.View style={[{ alignSelf: 'stretch' }, botonEstilo]}>
             <Button
-              label="Unirme"
+              label={t('Unirme', 'Join')}
               trailingIcon="arrowRight"
               variant="color"
               color={palette.salvia}
@@ -194,7 +198,7 @@ export function HojaSalaCerca({
             />
           </Animated.View>
           <Pressable accessibilityRole="button" hitSlop={10} onPress={cerrar}>
-            <Label style={{ fontSize: 15 }}>Ahora no</Label>
+            <Label style={{ fontSize: 15 }}>{t('Ahora no', 'Not now')}</Label>
           </Pressable>
         </Animated.View>
       </GestureDetector>
@@ -223,8 +227,8 @@ export function ReglasPulsador({ rules, onChange }: { rules: Rules; onChange?: (
   return (
     <View style={{ gap: space.md }}>
       {fila(
-        'Acierto',
-        'Puntos que suma responder bien',
+        t('Acierto', 'Correct'),
+        t('Puntos que suma responder bien', 'Points for a right answer'),
         editable ? (
           <Stepper value={rules.acierto} min={1} max={10} size={38} onChange={(n) => onChange!({ ...rules, acierto: n })} />
         ) : (
@@ -232,8 +236,8 @@ export function ReglasPulsador({ rules, onChange }: { rules: Rules; onChange?: (
         ),
       )}
       {fila(
-        'Error',
-        rules.fallo === 0 ? 'Equivocarse no resta' : 'Puntos que resta equivocarse',
+        t('Error', 'Wrong'),
+        rules.fallo === 0 ? t('Equivocarse no resta', 'Wrong answers cost nothing') : t('Puntos que resta equivocarse', 'Points lost for a wrong answer'),
         editable ? (
           <Stepper value={rules.fallo} min={0} max={10} size={38} onChange={(n) => onChange!({ ...rules, fallo: n })} />
         ) : (
@@ -241,11 +245,13 @@ export function ReglasPulsador({ rules, onChange }: { rules: Rules; onChange?: (
         ),
       )}
       {fila(
-        'Rondas',
-        rules.rondas === null ? 'Ilimitadas: se juega hasta que quieran' : `Gana el que más sume en ${rules.rondas}`,
+        t('Rondas', 'Rounds'),
+        rules.rondas === null
+          ? t('Ilimitadas: se juega hasta que quieran', 'Unlimited: play as long as you like')
+          : t(`Gana el que más sume en ${rules.rondas}`, `Highest score after ${rules.rondas} wins`),
         editable ? (
           <Toggle
-            label="Rondas ilimitadas"
+            label={t('Rondas ilimitadas', 'Unlimited rounds')}
             value={rules.rondas === null}
             onChange={(v) => onChange!({ ...rules, rondas: v ? null : 10 })}
           />
@@ -255,7 +261,7 @@ export function ReglasPulsador({ rules, onChange }: { rules: Rules; onChange?: (
       )}
       {editable && rules.rondas !== null ? (
         <Row style={{ justifyContent: 'space-between' }}>
-          <Label>Cantidad de rondas</Label>
+          <Label>{t('Cantidad de rondas', 'Number of rounds')}</Label>
           <Stepper value={rules.rondas} min={1} max={50} size={38} onChange={(n) => onChange!({ ...rules, rondas: n })} />
         </Row>
       ) : null}
@@ -289,9 +295,9 @@ export function Planilla({
   return (
     <View style={{ gap: compacta ? 4 : space.sm }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Label>{compacta ? 'Posiciones' : 'Planilla'}</Label>
+        <Label>{compacta ? t('Posiciones', 'Standings') : t('Planilla', 'Scoresheet')}</Label>
         <Label style={{ fontVariant: ['tabular-nums'] }}>
-          {rules.rondas === null ? `Ronda ${jugadas}` : `Ronda ${Math.min(jugadas, rules.rondas)}/${rules.rondas}`}
+          {t('Ronda', 'Round')} {rules.rondas === null ? jugadas : `${Math.min(jugadas, rules.rondas)}/${rules.rondas}`}
         </Label>
       </Row>
       {lista.map((fila, i) => {
@@ -314,7 +320,7 @@ export function Planilla({
             <Avatar name={p.name} color={playerColor(p.slot, scheme)} size={compacta ? 24 : 32} />
             <Body style={{ flex: 1, fontSize: compacta ? 15 : 17 }} numberOfLines={1}>
               {p.name}
-              {fila.id === meId ? ' (vos)' : ''}
+              {fila.id === meId ? t(' (vos)', ' (you)') : ''}
             </Body>
             {lider ? <Icon name="flag" size={14} color={palette.mostaza} /> : null}
             {d ? (
@@ -366,6 +372,7 @@ export function AnuncioGanador({
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const { frame, bottomPad } = useSheetFrame(insets.bottom, radius.cardLg, space.xl);
   const a = marcador.anuncio;
   const clave = a ? `${a.motivo}:${a.ganadores.join(',')}:${a.terminado}` : null;
 
@@ -379,14 +386,14 @@ export function AnuncioGanador({
   const nombre = (id: string) => players.find((p) => p.id === id)?.name ?? '—';
   const gane = Boolean(meId && a.ganadores.includes(meId));
   const empate = a.ganadores.length > 1;
-  const titulo = empate ? 'Empate' : `¡Ganó ${nombre(a.ganadores[0]!)}!`;
+  const titulo = empate ? t('Empate', 'Tie') : t(`¡Ganó ${nombre(a.ganadores[0]!)}!`, `${nombre(a.ganadores[0]!)} wins!`);
   const sub = a.terminado
-    ? 'Partida terminada'
+    ? t('Partida terminada', 'Game over')
     : a.motivo === 'matematico'
-      ? 'Ya nadie lo alcanza, aunque queden rondas'
+      ? t('Ya nadie lo alcanza, aunque queden rondas', 'No one can catch up, even with rounds left')
       : empate
-        ? `${a.ganadores.map(nombre).join(' y ')} terminan iguales`
-        : 'Se jugaron todas las rondas';
+        ? t(`${a.ganadores.map(nombre).join(' y ')} terminan iguales`, `${a.ganadores.map(nombre).join(' and ')} finish level`)
+        : t('Se jugaron todas las rondas', 'All rounds played');
 
   return (
     <Animated.View
@@ -400,15 +407,16 @@ export function AnuncioGanador({
           borderTopLeftRadius: radius.cardLg,
           borderTopRightRadius: radius.cardLg,
           padding: space.xl,
-          paddingBottom: insets.bottom + space.xl,
+          paddingBottom: bottomPad + space.xl,
           gap: space.lg,
+          ...frame,
         }}
       >
         <Animated.View entering={ZoomIn.springify().damping(10)} style={{ alignSelf: 'center' }}>
           <Clay name={empate ? 'corona' : 'trofeo'} size={120} />
         </Animated.View>
         <View style={{ alignItems: 'center', gap: space.xs }}>
-          {gane ? <Label color={c.ok}>¡Sos vos!</Label> : null}
+          {gane ? <Label color={c.ok}>{t('¡Sos vos!', 'That’s you!')}</Label> : null}
           <Display style={{ textAlign: 'center' }} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
             {titulo}
           </Display>
@@ -424,19 +432,19 @@ export function AnuncioGanador({
         {asHost ? (
           a.terminado ? (
             <Row style={{ gap: space.sm }}>
-              <Button label="Salir" variant="outline" style={{ flex: 1 }} onPress={onSalir} />
-              <Button label="Revancha" icon="barajar" style={{ flex: 1 }} onPress={onRevancha} />
+              <Button label={t('Salir', 'Leave')} variant="outline" style={{ flex: 1 }} onPress={onSalir} />
+              <Button label={t('Revancha', 'Rematch')} icon="barajar" style={{ flex: 1 }} onPress={onRevancha} />
             </Row>
           ) : (
             <Row style={{ gap: space.sm }}>
-              <Button label="Terminar" variant="outline" style={{ flex: 1 }} onPress={onTerminar} />
-              <Button label="Seguir jugando" variant="color" color={palette.salvia} style={{ flex: 1.4 }} onPress={onSeguir} />
+              <Button label={t('Terminar', 'Finish')} variant="outline" style={{ flex: 1 }} onPress={onTerminar} />
+              <Button label={t('Seguir jugando', 'Keep playing')} variant="color" color={palette.salvia} style={{ flex: 1.4 }} onPress={onSeguir} />
             </Row>
           )
         ) : a.terminado ? (
-          <Button label="Salir" variant="outline" onPress={onSalir} />
+          <Button label={t('Salir', 'Leave')} variant="outline" onPress={onSalir} />
         ) : (
-          <Label style={{ textAlign: 'center' }}>El anfitrión decide si siguen jugando.</Label>
+          <Label style={{ textAlign: 'center' }}>{t('El anfitrión decide si siguen jugando.', 'The host decides whether to keep playing.')}</Label>
         )}
       </View>
     </Animated.View>

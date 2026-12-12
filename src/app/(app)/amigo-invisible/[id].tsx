@@ -2,6 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Icon } from '@/components/icons';
 import { useOverlay } from '@/components/overlay';
 import { Avatar, Body, Button, Label, Row, Screen, Spinner, Tag, Title } from '@/components/ui';
@@ -74,11 +75,11 @@ export default function EstadoSorteo() {
       haptic.success();
       await refrescar();
       if (r.fallidos.length > 0) {
-        await overlay.notice({ title: 'No salió', message: r.fallidos[0].error });
+        await overlay.notice({ title: t('No salió', 'Not sent'), message: r.fallidos[0].error });
       }
     } catch (e) {
       haptic.warning();
-      await overlay.notice({ title: 'No se pudo reenviar', message: String((e as Error)?.message ?? e) });
+      await overlay.notice({ title: t('No se pudo reenviar', 'Couldn’t resend'), message: String((e as Error)?.message ?? e) });
     } finally {
       setOcupado(false);
     }
@@ -88,7 +89,7 @@ export default function EstadoSorteo() {
     const e = estadoMail(p);
     const que = await overlay.pick<'reenviar'>(
       p.name,
-      [{ label: p.sentAt ? 'Reenviar el correo' : 'Mandarlo ahora', value: 'reenviar' }],
+      [{ label: p.sentAt ? t('Reenviar el correo', 'Resend the email') : t('Mandarlo ahora', 'Send it now'), value: 'reenviar' }],
       `${p.email}\n${EXPLICACION[e]}${p.sendError ? `\n\n${p.sendError}` : ''}`,
     );
     if (que === 'reenviar') reenviar(p);
@@ -103,7 +104,7 @@ export default function EstadoSorteo() {
     try {
       setReparto(await verReparto(id));
     } catch (e) {
-      await overlay.notice({ title: 'No se pudo abrir', message: String((e as Error)?.message ?? e) });
+      await overlay.notice({ title: t('No se pudo abrir', 'Couldn’t open it'), message: String((e as Error)?.message ?? e) });
     } finally {
       setOcupado(false);
     }
@@ -111,9 +112,12 @@ export default function EstadoSorteo() {
 
   async function borrar() {
     const ok = await overlay.confirm({
-      title: '¿Borrar el sorteo?',
-      message: 'Se borra la lista y el resultado cifrado. Los correos que ya salieron no se pueden deshacer.',
-      confirmLabel: 'Borrar',
+      title: t('¿Borrar el sorteo?', 'Delete the draw?'),
+      message: t(
+        'Se borra la lista y el resultado cifrado. Los correos que ya salieron no se pueden deshacer.',
+        'The list and the encrypted result will be deleted. Emails already sent can’t be undone.',
+      ),
+      confirmLabel: t('Borrar', 'Delete'),
     });
     if (!ok) return;
     try {
@@ -121,7 +125,7 @@ export default function EstadoSorteo() {
       haptic.warning();
       router.back();
     } catch (e) {
-      await overlay.notice({ title: 'No se pudo borrar', message: String((e as Error)?.message ?? e) });
+      await overlay.notice({ title: t('No se pudo borrar', 'Couldn’t delete'), message: String((e as Error)?.message ?? e) });
     }
   }
 
@@ -129,12 +133,12 @@ export default function EstadoSorteo() {
 
   return (
     <Screen
-      title={sorteo?.name ?? 'Sorteo'}
-      meta="Amigo invisible"
+      title={sorteo?.name ?? t('Sorteo', 'Draw')}
+      meta={t('Amigo invisible', 'Secret Santa')}
       footer={
         sinSalir > 0 ? (
           <Button
-            label={`Reintentar los ${sinSalir} que faltan`}
+            label={t(`Reintentar los ${sinSalir} que faltan`, `Retry the ${sinSalir} remaining`)}
             loading={ocupado}
             disabled={ocupado}
             onPress={async () => {
@@ -143,7 +147,7 @@ export default function EstadoSorteo() {
                 await reenviarApi(id);
                 await refrescar();
               } catch (e) {
-                await overlay.notice({ title: 'No se pudo', message: String((e as Error)?.message ?? e) });
+                await overlay.notice({ title: t('No se pudo', 'It didn’t work'), message: String((e as Error)?.message ?? e) });
               } finally {
                 setOcupado(false);
               }
@@ -165,17 +169,23 @@ export default function EstadoSorteo() {
           <Body color={c.muted} style={{ marginTop: space.lg }}>
             {sorteo.status === 'drawn'
               ? sorteo.revelaAlAnfitrion
-                ? `Sorteado el ${fechaCorta(sorteo.drawnAt)}. Es un sorteo a la vista: podés ver el reparto, y el correo de cada uno se lo dijo.`
-                : `Sorteado el ${fechaCorta(sorteo.drawnAt)}. Cada uno recibió su nombre por correo; acá no está guardado en claro ni para vos.`
+                ? t(
+                    `Sorteado el ${fechaCorta(sorteo.drawnAt)}. Es un sorteo a la vista: podés ver el reparto, y el correo de cada uno se lo dijo.`,
+                    `Drawn on ${fechaCorta(sorteo.drawnAt)}. It’s an open draw: you can see the matches, and each email said so.`,
+                  )
+                : t(
+                    `Sorteado el ${fechaCorta(sorteo.drawnAt)}. Cada uno recibió su nombre por correo; acá no está guardado en claro ni para vos.`,
+                    `Drawn on ${fechaCorta(sorteo.drawnAt)}. Each one got their name by email; it isn’t stored readably here, not even for you.`,
+                  )
               : sorteo.status === 'error'
-                ? 'El sorteo quedó a medias. Probá de nuevo desde la lista.'
-                : 'Todavía no se sorteó.'}
+                ? t('El sorteo quedó a medias. Probá de nuevo desde la lista.', 'The draw didn’t finish. Try again from the list.')
+                : t('Todavía no se sorteó.', 'It hasn’t been drawn yet.')}
           </Body>
 
           {sorteo.status === 'drawn' && sorteo.revelaAlAnfitrion ? (
             <>
               <Button
-                label={reparto ? 'Ocultar el reparto' : 'Ver el reparto'}
+                label={reparto ? t('Ocultar el reparto', 'Hide the matches') : t('Ver el reparto', 'See the matches')}
                 variant="outline"
                 icon="sobre"
                 disabled={ocupado}
@@ -201,16 +211,21 @@ export default function EstadoSorteo() {
           ) : null}
 
           <Row style={{ marginTop: space.xxl, justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <Title style={{ fontSize: 20 }}>Correos</Title>
+            <Title style={{ fontSize: 20 }}>{t('Correos', 'Emails')}</Title>
             <Label style={{ fontVariant: ['tabular-nums'] }}>{gente.length}</Label>
           </Row>
 
           {/* Decirlo acá y no en letra chica: si no, el anfitrión le reclama a
               alguien que sí leyó el mail. */}
           <Body color={c.muted} style={{ marginTop: space.sm, fontSize: 14 }}>
-            «Le llegó» es la única marca segura: la persona tocó el botón del correo. Las demás son
-            orientativas — algunos correos se marcan solos y otros nunca se marcan aunque los hayan leído.
-            Ante la duda, reenviá.
+            {t(
+              '«Le llegó» es la única marca segura: la persona tocó el botón del correo. Las demás son ' +
+                'orientativas — algunos correos se marcan solos y otros nunca se marcan aunque los hayan leído. ' +
+                'Ante la duda, reenviá.',
+              '“Received” is the only sure mark: the person tapped the button in the email. The others are ' +
+                'only hints — some emails mark themselves and others never do even if they were read. ' +
+                'When in doubt, resend.',
+            )}
           </Body>
 
           <View style={{ marginTop: space.lg, gap: space.sm }}>
@@ -229,7 +244,7 @@ export default function EstadoSorteo() {
                       <Label color={c.ink} style={{ fontSize: 15 }} numberOfLines={1}>
                         {p.name}
                       </Label>
-                      {p.esElAnfitrion ? <Tag label="Vos" bg={palette.salvia} color={c.ink} /> : null}
+                      {p.esElAnfitrion ? <Tag label={t('Vos', 'You')} bg={palette.salvia} color={c.ink} /> : null}
                     </Row>
                     <Label color={c.muted} style={{ fontSize: 13 }} numberOfLines={1}>
                       {p.email}
@@ -243,7 +258,7 @@ export default function EstadoSorteo() {
                   <Tag label={ETIQUETA[e]} bg={col.bg} color={col.fg} />
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`${ETIQUETA[e]}. Opciones del correo de ${p.name}`}
+                    accessibilityLabel={t(`${ETIQUETA[e]}. Opciones del correo de ${p.name}`, `${ETIQUETA[e]}. Options for ${p.name}’s email`)}
                     hitSlop={6}
                     disabled={ocupado}
                     onPress={() => abrirFila(p)}
@@ -262,7 +277,7 @@ export default function EstadoSorteo() {
             })}
           </View>
 
-          <Button label="Borrar el sorteo" variant="ghost" size="sm" onPress={borrar} style={{ marginTop: space.xxl }} />
+          <Button label={t('Borrar el sorteo', 'Delete the draw')} variant="ghost" size="sm" onPress={borrar} style={{ marginTop: space.xxl }} />
         </>
       )}
     </Screen>

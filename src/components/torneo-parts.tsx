@@ -15,6 +15,7 @@ import Animated, {
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { plural, t } from '@/i18n';
 import type { Fila } from '@/features/torneo/rules';
 import type { DatosTorneo, EquipoAsignado } from '@/features/torneo/types';
 import { haptic } from '@/lib/haptics';
@@ -22,6 +23,7 @@ import { border, fonts, onPlayerColor, palette, playerColor, radius, space } fro
 import { useTheme } from '@/theme/use-theme';
 import { Icon } from './icons';
 import { Body, Display, Label, Row } from './ui';
+import { useSheetFrame } from '@/theme/layout';
 
 /* ───────────── Estrellas ───────────── */
 
@@ -103,6 +105,7 @@ export function Hoja({
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const { frame, bottomPad } = useSheetFrame(insets.bottom, radius.cardLg, space.xl);
   if (!visible) return null;
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'flex-end' }}>
@@ -110,7 +113,7 @@ export function Hoja({
         entering={FadeIn.duration(160)}
         style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: c.scrim }}
       >
-        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={{ flex: 1 }} onPress={onCerrar} />
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Cerrar', 'Close')} style={{ flex: 1 }} onPress={onCerrar} />
       </Animated.View>
       <KeyboardAvoidingView behavior="padding">
         <View
@@ -120,8 +123,9 @@ export function Hoja({
             borderTopRightRadius: radius.cardLg,
             paddingTop: space.xl,
             paddingHorizontal: space.xl,
-            paddingBottom: insets.bottom + space.xl,
+            paddingBottom: bottomPad + space.xl,
             gap: space.lg,
+            ...frame,
           }}
         >
           <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: c.line }} />
@@ -261,13 +265,13 @@ export function TablaPosiciones({
   const { c } = useTheme();
   const futbol = datos.deporte === 'futbol';
   const cols: [keyof Fila, string][] = [
-    ['pj', 'PJ'],
-    ['g', 'G'],
-    ['e', 'E'],
-    ['p', 'P'],
+    ['pj', t('PJ', 'P')],
+    ['g', t('G', 'W')],
+    ['e', t('E', 'D')],
+    ['p', t('P', 'L')],
     ['gf', futbol ? 'GF' : 'PF'],
-    ['gc', futbol ? 'GC' : 'PC'],
-    ['dg', futbol ? 'DG' : 'Dif'],
+    ['gc', futbol ? t('GC', 'GA') : t('PC', 'PA')],
+    ['dg', futbol ? t('DG', 'GD') : t('Dif', 'Diff')],
     ['pts', 'Pts'],
   ];
   const ancho = 23;
@@ -283,7 +287,7 @@ export function TablaPosiciones({
         </View>
       ) : null}
       <Row style={{ paddingHorizontal: space.md, paddingVertical: space.sm, gap: 2 }}>
-        <Label style={{ flex: 1, fontSize: 12 }}>Equipo</Label>
+        <Label style={{ flex: 1, fontSize: 12 }}>{t('Equipo', 'Team')}</Label>
         {cols.map(([k, l]) => (
           <Label key={k} style={{ width: ancho, textAlign: 'center', fontSize: 12 }}>
             {l}
@@ -353,7 +357,7 @@ export function TotalPartidos({ total, detalle }: { total: number; detalle: { et
           {total}
         </Text>
         <Label color={c.inverseInk} style={{ fontSize: 17, marginBottom: 8, flex: 1 }}>
-          {total === 1 ? 'partido en total' : 'partidos en total'}
+          {plural(total, ['partido en total', 'partidos en total'], ['match in total', 'matches in total'])}
         </Label>
       </Row>
       <View style={{ gap: 4 }}>

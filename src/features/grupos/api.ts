@@ -2,6 +2,7 @@
 // Las políticas RLS están en supabase/migrations/20261118000000_grupos.sql:
 // unirse pasa sí o sí por las RPC, nunca por un select a group_invites.
 
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import type { Group, Invite, InvitePreview, RemoteMember } from './types';
 
@@ -26,7 +27,7 @@ async function profilesOf(userIds: string[]): Promise<Record<string, Perfil>> {
   const out: Record<string, Perfil> = {};
   // El apodo manda: es el nombre que cada uno eligió para sus grupos.
   for (const p of data ?? [])
-    out[p.id] = { name: p.nickname?.trim() || p.display_name || 'Jugador', avatarUrl: p.avatar_url ?? null };
+    out[p.id] = { name: p.nickname?.trim() || p.display_name || t('Jugador', 'Player'), avatarUrl: p.avatar_url ?? null };
   return out;
 }
 
@@ -48,7 +49,7 @@ export async function listGroups(): Promise<Group[]> {
     members: g.group_members
       .map<RemoteMember>((m) => ({
         userId: m.user_id,
-        name: perfiles[m.user_id]?.name ?? 'Jugador',
+        name: perfiles[m.user_id]?.name ?? t('Jugador', 'Player'),
         avatarUrl: perfiles[m.user_id]?.avatarUrl ?? null,
         role: m.role,
         joinedAt: m.joined_at,

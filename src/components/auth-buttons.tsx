@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { t } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { border, fonts, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
@@ -71,7 +72,7 @@ const GOOGLE = {
   dark: { bg: '#131314', borderColor: '#8E918F', text: '#E3E3E3', logo: require('@/assets/google/g-dark.png') },
 } as const;
 
-export function GoogleButton({ label = 'Continuar con Google', onPress, loading, disabled }: Partial<Props> & { onPress: () => void }) {
+export function GoogleButton({ label = t('Continuar con Google', 'Continue with Google'), onPress, loading, disabled }: Partial<Props> & { onPress: () => void }) {
   const { scheme } = useTheme();
   const t = GOOGLE[scheme];
   return (

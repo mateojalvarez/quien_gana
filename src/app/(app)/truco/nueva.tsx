@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Body, Button, Label, Row, Screen, Title, Toggle } from '@/components/ui';
 import { DEFAULTS, TARGETS, type TrucoTarget } from '@/features/truco/rules';
@@ -13,8 +14,8 @@ import { useTheme } from '@/theme/use-theme';
 const COLOR_EQUIPO = [palette.mostaza, palette.tomate];
 
 const DESCRIPCION: Record<TrucoTarget, string> = {
-  15: 'Una vuelta, sin buenas',
-  30: '15 malas y 15 buenas',
+  15: t('Una vuelta, sin buenas', 'One lap, no buenas'),
+  30: t('15 malas y 15 buenas', '15 malas, then 15 buenas'),
 };
 
 export default function NuevoTruco() {
@@ -43,7 +44,7 @@ export default function NuevoTruco() {
   return (
     <Screen
       title="Truco"
-      meta="Nueva partida"
+      meta={t('Nueva partida', 'New game')}
       decor={
         <View style={{ position: 'absolute', right: 4, top: 6 }} pointerEvents="none">
           {/* Adentro y no desbordando como el resto de las arcillas: el abanico
@@ -52,9 +53,9 @@ export default function NuevoTruco() {
           <Clay name="cartasEspanolas" size={128} />
         </View>
       }
-      footer={<Button label="Empezar partida" trailingIcon="arrowRight" onPress={empezar} />}
+      footer={<Button label={t('Empezar partida', 'Start game')} trailingIcon="arrowRight" onPress={empezar} />}
     >
-      <Title style={{ fontSize: 20, marginTop: space.xxl, marginBottom: space.sm }}>Equipos</Title>
+      <Title style={{ fontSize: 20, marginTop: space.xxl, marginBottom: space.sm }}>{t('Equipos', 'Teams')}</Title>
       <View style={{ gap: space.sm }}>
         {teams.map((nombre, i) => (
           <Row
@@ -74,7 +75,7 @@ export default function NuevoTruco() {
               onChangeText={(t) => setTeams((ts) => ts.map((v, j) => (j === i ? t : v)))}
               placeholder={DEFAULTS.teams[i]}
               placeholderTextColor={c.hint}
-              accessibilityLabel={`Nombre del equipo ${i + 1}`}
+              accessibilityLabel={t(`Nombre del equipo ${i + 1}`, `Team ${i + 1} name`)}
               maxLength={20}
               style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 17, color: c.ink, paddingVertical: space.md }}
             />
@@ -82,10 +83,10 @@ export default function NuevoTruco() {
         ))}
       </View>
 
-      <Title style={{ fontSize: 20, marginTop: space.xxl, marginBottom: space.sm }}>¿A cuántos?</Title>
+      <Title style={{ fontSize: 20, marginTop: space.xxl, marginBottom: space.sm }}>{t('¿A cuántos?', 'Play to?')}</Title>
       <View
         accessibilityRole="radiogroup"
-        accessibilityLabel="Puntos para ganar"
+        accessibilityLabel={t('Puntos para ganar', 'Points to win')}
         style={{ flexDirection: 'row', gap: space.md, alignItems: 'stretch' }}
       >
         {TARGETS.map((t) => {
@@ -126,13 +127,13 @@ export default function NuevoTruco() {
         })}
       </View>
 
-      <Title style={{ fontSize: 20, marginTop: space.xxl, marginBottom: space.xs }}>Opciones</Title>
+      <Title style={{ fontSize: 20, marginTop: space.xxl, marginBottom: space.xs }}>{t('Opciones', 'Options')}</Title>
       <Row style={{ minHeight: touch + 12, justifyContent: 'space-between', gap: space.lg }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Title style={{ fontSize: 16 }}>Fósforos</Title>
-          <Label>Dibujar los puntos de a cinco</Label>
+          <Title style={{ fontSize: 16 }}>{t('Fósforos', 'Matchsticks')}</Title>
+          <Label>{t('Dibujar los puntos de a cinco', 'Draw points in groups of five')}</Label>
         </View>
-        <Toggle value={matches} onChange={setMatches} label="Fósforos" />
+        <Toggle value={matches} onChange={setMatches} label={t('Fósforos', 'Matchsticks')} />
       </Row>
 
       <View style={{ height: space.huge }} />

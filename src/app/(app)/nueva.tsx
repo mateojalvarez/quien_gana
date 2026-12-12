@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { dateLocale, t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { useOverlay } from '@/components/overlay';
 import { Icon } from '@/components/icons';
@@ -48,19 +49,19 @@ type Kind = 'anotador' | 'corazones' | 'generala' | 'burako' | 'calaveras';
 const KINDS_NUEVA: Kind[] = ['anotador', 'corazones', 'generala', 'burako', 'calaveras'];
 
 const NOMBRE: Record<Kind, string> = {
-  anotador: 'Anotador',
-  corazones: 'Corazones',
+  anotador: t('Anotador', 'Scorekeeper'),
+  corazones: t('Corazones', 'Hearts'),
   generala: 'Generala',
   burako: 'Burako',
   calaveras: 'Calaveras y piratas',
 };
 
 const EJEMPLO: Record<Kind, string> = {
-  anotador: 'Truco del viernes',
-  corazones: 'Corazones en lo de Juli',
-  generala: 'Generala del domingo',
-  burako: 'Burako en lo de la abuela',
-  calaveras: 'Piratas del sábado',
+  anotador: t('Truco del viernes', 'Friday night cards'),
+  corazones: t('Corazones en lo de Juli', 'Hearts at Juli’s'),
+  generala: t('Generala del domingo', 'Sunday Generala'),
+  burako: t('Burako en lo de la abuela', 'Burako at Grandma’s'),
+  calaveras: t('Piratas del sábado', 'Saturday pirates'),
 };
 
 const CLAY = { anotador: 'lapiz', corazones: 'corazon', generala: 'generala', burako: 'burako', calaveras: 'calavera' } as const;
@@ -156,13 +157,13 @@ export default function NuevaPartida() {
   async function pedirObjetivo() {
     haptic.tap();
     const escrito = await overlay.prompt({
-      title: 'Puntaje objetivo',
-      message: `El que diga el juego: hasta ${MAX_OBJETIVO}.`,
+      title: t('Puntaje objetivo', 'Target score'),
+      message: t(`El que diga el juego: hasta ${MAX_OBJETIVO}.`, `Whatever the game says: up to ${MAX_OBJETIVO}.`),
       placeholder: '250',
       initial: otroObjetivo ? String(target) : '',
       keyboardType: 'number-pad',
       maxLength: 4,
-      confirmLabel: 'Usar',
+      confirmLabel: t('Usar', 'Use'),
     });
     if (!escrito) return;
     const n = parseInt(escrito.replace(/[^\d]/g, ''), 10);
@@ -185,8 +186,8 @@ export default function NuevaPartida() {
   }
 
   function submit() {
-    const nombreKind = kind === 'anotador' ? 'Partida' : NOMBRE[kind];
-    const fallbackTitle = `${nombreKind} ${new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })}`;
+    const nombreKind = kind === 'anotador' ? t('Partida', 'Game') : NOMBRE[kind];
+    const fallbackTitle = `${nombreKind} ${new Date().toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit' })}`;
     const parejas = armarParejas(named);
     const id =
       kind === 'burako'
@@ -219,7 +220,7 @@ export default function NuevaPartida() {
 
   return (
     <Screen
-      title="Nueva partida"
+      title={t('Nueva partida', 'New game')}
       meta={NOMBRE[kind]}
       decor={
         <View style={{ position: 'absolute', right: -8, top: 4 }} pointerEvents="none">
@@ -228,8 +229,8 @@ export default function NuevaPartida() {
       }
       footer={
         <Button
-          label={kind === 'generala' ? 'Empezar' : 'Repartir'}
-          meta={canCreate ? (kind === 'burako' && modo === 'parejas' ? '2 parejas' : `${named.length} jugadores`) : undefined}
+          label={kind === 'generala' ? t('Empezar', 'Start') : t('Repartir', 'Deal')}
+          meta={canCreate ? (kind === 'burako' && modo === 'parejas' ? t('2 parejas', '2 pairs') : `${named.length} ${t('jugadores', 'players')}`) : undefined}
           trailingIcon="arrowRight"
           disabled={!canCreate}
           onPress={submit}
@@ -237,7 +238,7 @@ export default function NuevaPartida() {
       }
     >
       <Field
-        label="Nombre de la partida (opcional)"
+        label={t('Nombre de la partida (opcional)', 'Game name (optional)')}
         value={title}
         onChangeText={setTitle}
         placeholder={EJEMPLO[kind]}
@@ -245,13 +246,15 @@ export default function NuevaPartida() {
       />
 
       <View style={{ marginTop: space.xxl }}>
-        <SectionHead title="Jugadores" meta={`${named.length} de ${maxPlayers}`} />
+        <SectionHead title={t('Jugadores', 'Players')} meta={t(`${named.length} de ${maxPlayers}`, `${named.length} of ${maxPlayers}`)} />
 
         {grupo && delGrupo.length >= 2 ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              usandoGrupo ? `Quitar los integrantes de ${grupo.name}` : `Cargar los integrantes de ${grupo.name}`
+              usandoGrupo
+                ? t(`Quitar los integrantes de ${grupo.name}`, `Remove the members of ${grupo.name}`)
+                : t(`Cargar los integrantes de ${grupo.name}`, `Load the members of ${grupo.name}`)
             }
             onPress={() => {
               haptic.tap();
@@ -309,18 +312,18 @@ export default function NuevaPartida() {
               <TextInput
                 value={name}
                 onChangeText={(v) => setPlayerName(id, v)}
-                placeholder={`Jugador ${i + 1}`}
+                placeholder={t(`Jugador ${i + 1}`, `Player ${i + 1}`)}
                 placeholderTextColor={c.hint}
                 style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 17, color: c.ink, paddingVertical: space.md }}
                 returnKeyType="next"
                 autoCapitalize="words"
               />
-              {(kind === 'corazones' || kind === 'calaveras') && i === 0 && name.trim() ? <Tag label="Reparte" /> : null}
-              {kind === 'burako' && modo === 'parejas' ? <Tag label={i % 2 === 0 ? 'Pareja A' : 'Pareja B'} /> : null}
+              {(kind === 'corazones' || kind === 'calaveras') && i === 0 && name.trim() ? <Tag label={t('Reparte', 'Deals')} /> : null}
+              {kind === 'burako' && modo === 'parejas' ? <Tag label={i % 2 === 0 ? t('Pareja A', 'Pair A') : t('Pareja B', 'Pair B')} /> : null}
               {players.length > 2 && !(kind === 'burako' && modo === 'parejas') ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Quitar ${name.trim() || `jugador ${i + 1}`}`}
+                  accessibilityLabel={t(`Quitar ${name.trim() || `jugador ${i + 1}`}`, `Remove ${name.trim() || `player ${i + 1}`}`)}
                   hitSlop={6}
                   onPress={() => {
                     haptic.tap();
@@ -358,38 +361,41 @@ export default function NuevaPartida() {
             >
               <Icon name="plus" size={18} color={c.ink} />
               <Label color={c.ink} style={{ fontSize: 16 }}>
-                Agregar jugador
+                {t('Agregar jugador', 'Add player')}
               </Label>
             </Pressable>
           ) : kind === 'corazones' || kind === 'calaveras' ? (
             <Body color={c.muted} style={{ fontSize: 13.5, lineHeight: 19 }}>
-              {`Son ${maxPlayers} jugadores como máximo.`}
+              {t(`Son ${maxPlayers} jugadores como máximo.`, `${maxPlayers} players at most.`)}
             </Body>
           ) : kind === 'burako' && modo === 'parejas' ? (
             <Body color={c.muted} style={{ fontSize: 13.5, lineHeight: 19 }}>
-              Sentados enfrentados: el 1.º y el 3.º contra el 2.º y el 4.º. Arrastrá para cambiar las parejas.
+              {t(
+                'Sentados enfrentados: el 1.º y el 3.º contra el 2.º y el 4.º. Arrastrá para cambiar las parejas.',
+                'Sitting across: 1st and 3rd against 2nd and 4th. Drag to change the pairs.',
+              )}
             </Body>
           ) : null}
         </View>
       </View>
 
       <View style={{ marginTop: space.xxl, display: kind === 'generala' ? 'none' : 'flex' }}>
-        <SectionHead title="Reglas" />
+        <SectionHead title={t('Reglas', 'Rules')} />
 
         {kind === 'burako' ? (
           <>
-            <Label style={{ marginBottom: space.sm }}>Cómo juegan</Label>
+            <Label style={{ marginBottom: space.sm }}>{t('Cómo juegan', 'How you play')}</Label>
             <Segmented
               options={[
-                { value: 'individual', label: 'Individual' },
-                { value: 'parejas', label: 'En parejas' },
+                { value: 'individual', label: t('Individual', 'Solo') },
+                { value: 'parejas', label: t('En parejas', 'In pairs') },
               ]}
               value={modo}
               onChange={setModo}
             />
             <Card color={palette.tomate} style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
               <Label color={onPlayerColor} style={{ fontSize: 14 }}>
-                Gana el que llega a
+                {t('Gana el que llega a', 'First to reach')}
               </Label>
               <Stepper
                 value={meta}
@@ -402,14 +408,17 @@ export default function NuevaPartida() {
               />
             </Card>
             <Body color={c.muted} style={{ fontSize: 13.5, lineHeight: 19, marginTop: space.sm }}>
-              Canasta pura 200, impura 100, cortar 100, más las fichas (pueden dar negativo). No levantar el muerto resta 100.
+              {t(
+                'Canasta pura 200, impura 100, cortar 100, más las fichas (pueden dar negativo). No levantar el muerto resta 100.',
+                'Clean canasta 200, dirty 100, going out 100, plus the tiles (can be negative). Not picking up the dead pile costs 100.',
+              )}
             </Body>
           </>
         ) : kind === 'calaveras' ? (
           <>
             <Card color={palette.salvia} style={{ padding: space.lg, gap: space.md }}>
               <Label color={onPlayerColor} style={{ fontSize: 14 }}>
-                Rondas
+                {t('Rondas', 'Rounds')}
               </Label>
               <Stepper
                 value={rondasPiratas}
@@ -422,14 +431,14 @@ export default function NuevaPartida() {
             </Card>
             <View style={{ marginTop: space.lg }}>
               <FilaToggle
-                titulo="Cartas de la edición nueva"
-                detalle="Botín, Kraken, Ballena blanca y la apuesta del Rascal"
+                titulo={t('Cartas de la edición nueva', 'New edition cards')}
+                detalle={t('Botín, Kraken, Ballena blanca y la apuesta del Rascal', 'Loot, Kraken, White Whale and Rascal’s wager')}
                 value={extras.edicionNueva}
                 onChange={(v) => setExtras({ ...extras, edicionNueva: v })}
               />
               <FilaToggle
-                titulo="Paquete de expansión"
-                detalle="Los 7, el Primer oficial y Davy Jones"
+                titulo={t('Paquete de expansión', 'Expansion pack')}
+                detalle={t('Los 7, el Primer oficial y Davy Jones', 'The 7s, the First Mate and Davy Jones')}
                 value={extras.expansion}
                 onChange={(v) => setExtras({ ...extras, expansion: v })}
               />
@@ -443,13 +452,13 @@ export default function NuevaPartida() {
             <Row style={{ gap: space.md, alignItems: 'stretch' }}>
               <Card color={palette.salvia} style={{ flex: 1, padding: space.lg, gap: space.md }}>
                 <Label color={onPlayerColor} style={{ fontSize: 14 }}>
-                  Rondas
+                  {t('Rondas', 'Rounds')}
                 </Label>
                 <Stepper value={totalRounds} onChange={setTotalRounds} min={1} max={maxRounds} size={36} onColored />
               </Card>
               <Card color={palette.rosa} style={{ flex: 1, padding: space.lg, gap: space.md }}>
                 <Label color={onPlayerColor} style={{ fontSize: 14 }}>
-                  Bonus desde
+                  {t('Bonus desde', 'Bonus from')}
                 </Label>
                 <Stepper
                   value={Math.min(bonusFromRound, totalRounds)}
@@ -462,36 +471,44 @@ export default function NuevaPartida() {
               </Card>
             </Row>
 
-            <Label style={{ marginTop: space.lg, marginBottom: space.sm }}>Mazos</Label>
+            <Label style={{ marginTop: space.lg, marginBottom: space.sm }}>{t('Mazos', 'Decks')}</Label>
             <Segmented
               options={[
-                { value: 1, label: '1 mazo' },
-                { value: 2, label: '2 mazos' },
+                { value: 1, label: t('1 mazo', '1 deck') },
+                { value: 2, label: t('2 mazos', '2 decks') },
               ]}
               value={decks}
               onChange={setDecks}
             />
             <Body color={c.muted} style={{ fontSize: 13.5, lineHeight: 19, marginTop: space.sm }}>
               {named.length >= 2
-                ? `Con ${named.length} jugadores y ${decks} mazo${decks > 1 ? 's' : ''}: hasta ${cards} cartas por ronda${
-                    totalRounds > cards ? `, y las últimas ${totalRounds - cards} se juegan con ${cards}` : ''
-                  }. Acertar paga 10 + las bazas hechas; desde la ronda ${Math.min(bonusFromRound, totalRounds)}, 20 + las bazas.`
-                : 'La ronda 1 se juega con una carta y va subiendo hasta el máximo que dan los mazos.'}
+                ? t(
+                    `Con ${named.length} jugadores y ${decks} mazo${decks > 1 ? 's' : ''}: hasta ${cards} cartas por ronda${
+                      totalRounds > cards ? `, y las últimas ${totalRounds - cards} se juegan con ${cards}` : ''
+                    }. Acertar paga 10 + las bazas hechas; desde la ronda ${Math.min(bonusFromRound, totalRounds)}, 20 + las bazas.`,
+                    `With ${named.length} players and ${decks} deck${decks > 1 ? 's' : ''}: up to ${cards} cards per round${
+                      totalRounds > cards ? `, and the last ${totalRounds - cards} are played with ${cards}` : ''
+                    }. Making your bid pays 10 + tricks taken; from round ${Math.min(bonusFromRound, totalRounds)}, 20 + tricks.`,
+                  )
+                : t(
+                    'La ronda 1 se juega con una carta y va subiendo hasta el máximo que dan los mazos.',
+                    'Round 1 is played with one card and goes up to the most the decks allow.',
+                  )}
             </Body>
           </>
         ) : (
           <>
-            <Label style={{ marginBottom: space.sm }}>Cómo se gana</Label>
+            <Label style={{ marginBottom: space.sm }}>{t('Cómo se gana', 'How to win')}</Label>
             <Segmented
               options={[
-                { value: 'high', label: 'Más puntos' },
-                { value: 'low', label: 'Menos puntos' },
+                { value: 'high', label: t('Más puntos', 'Most points') },
+                { value: 'low', label: t('Menos puntos', 'Fewest points') },
               ]}
               value={lowestWins ? 'low' : 'high'}
               onChange={(v) => setLowestWins(v === 'low')}
             />
 
-            <Label style={{ marginTop: space.lg, marginBottom: space.sm }}>Puntaje objetivo</Label>
+            <Label style={{ marginTop: space.lg, marginBottom: space.sm }}>{t('Puntaje objetivo', 'Target score')}</Label>
             <Card color={palette.salvia} style={{ padding: space.lg, gap: space.md }}>
               <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: space.md }}>
                 <Num style={{ fontSize: 34, fontFamily: fonts.black }} color={onPlayerColor}>
@@ -510,12 +527,12 @@ export default function NuevaPartida() {
                     />
                   ))}
                   <Pildora
-                    label="Otro"
+                    label={t('Otro', 'Other')}
                     activa={otroObjetivo}
                     onPress={pedirObjetivo}
                   />
                   <Pildora
-                    label="Sin límite"
+                    label={t('Sin límite', 'No limit')}
                     activa={target == null}
                     onPress={() => {
                       haptic.tap();
@@ -526,7 +543,7 @@ export default function NuevaPartida() {
               </Row>
             </Card>
             <Body color={c.muted} style={{ fontSize: 13.5, lineHeight: 19, marginTop: space.sm }}>
-              Sin límite, la partida sigue hasta que la terminen a mano.
+              {t('Sin límite, la partida sigue hasta que la terminen a mano.', 'With no limit, the game goes on until you end it.')}
             </Body>
           </>
         )}

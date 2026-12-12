@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { Body, Button, IconButton, Label, Screen } from '@/components/ui';
 import { destinoDeUrl } from '@/features/grupos/use-invite-link';
 import { haptic } from '@/lib/haptics';
@@ -30,12 +31,12 @@ export default function Escanear() {
 
   if (!permiso.granted) {
     return (
-      <Screen title="Escanear QR" meta="Pulsador">
+      <Screen title={t('Escanear QR', 'Scan QR')} meta={t('Pulsador', 'Buzzer')}>
         <Body color={c.muted} style={{ marginTop: space.lg }}>
-          Para leer el QR de la sala hace falta la cámara.
+          {t('Para leer el QR de la sala hace falta la cámara.', 'Reading the room’s QR needs the camera.')}
         </Body>
         <Button
-          label={permiso.canAskAgain ? 'Permitir la cámara' : 'Volver'}
+          label={permiso.canAskAgain ? t('Permitir la cámara', 'Allow camera') : t('Volver', 'Back')}
           style={{ marginTop: space.xl }}
           onPress={() => (permiso.canAskAgain ? pedir() : router.back())}
         />
@@ -55,11 +56,11 @@ export default function Escanear() {
           if (!code) return;
           leido.current = true;
           haptic.success();
-          router.replace({ pathname: '/pulsador/sala', params: { code, name: name || 'Jugador', host: '0' } });
+          router.replace({ pathname: '/pulsador/sala', params: { code, name: name || t('Jugador', 'Player'), host: '0' } });
         }}
       />
       <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.xl }}>
-        <IconButton name="close" label="Cerrar" variant="solid" onPress={() => router.back()} />
+        <IconButton name="close" label={t('Cerrar', 'Close')} variant="solid" onPress={() => router.back()} />
       </View>
       <View
         pointerEvents="none"
@@ -67,7 +68,7 @@ export default function Escanear() {
       >
         <View style={{ width: 240, height: 240, borderRadius: radius.cardLg, borderWidth: 3, borderColor: palette.marfil }} />
         <Label color={palette.marfil} style={{ marginTop: space.lg, fontSize: 15 }}>
-          Apuntá al QR de la sala
+          {t('Apuntá al QR de la sala', 'Point at the room’s QR')}
         </Label>
       </View>
     </View>

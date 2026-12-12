@@ -9,6 +9,7 @@ import {
   tomarPendientes,
   type EstadoTruco,
 } from '@/live-activity';
+import { t } from '@/i18n';
 import { scores } from '@/features/truco/rules';
 import type { TrucoGame } from '@/features/types';
 import { useGames } from '@/store/games';
@@ -21,8 +22,8 @@ function estadoDe(game: TrucoGame): EstadoTruco {
   return {
     partidaId: game.id,
     target: game.target,
-    nombreNos: game.players[0]?.name ?? 'Nosotros',
-    nombreEllos: game.players[1]?.name ?? 'Ellos',
+    nombreNos: game.players[0]?.name ?? t('Nosotros', 'Us'),
+    nombreEllos: game.players[1]?.name ?? t('Ellos', 'Them'),
     nosotros,
     ellos,
     // El botón de deshacer de afuera sólo sabe restar, así que se habilita

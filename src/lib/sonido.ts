@@ -7,9 +7,8 @@
 // aunque el switch esté en silencio. El que no quiere sonido lo apaga desde
 // Perfil, que es el interruptor que sí entendemos.
 //
-// `shouldPlayInBackground: true` (más el modo de audio `audio` que agrega el
-// plugin de expo-audio) es lo que deja seguir sonando cuando se bloquea la
-// pantalla en medio de un sonido.
+// Sin audio en segundo plano: con la pantalla bloqueada el aviso del reloj lo
+// da el sistema (AlarmKit o una notificación local, ver features/reloj/aviso).
 //
 // Los players se crean la primera vez que suena cada uno y se reusan: crearlos
 // en cada toque mete un retraso que en el pulsador se nota.
@@ -24,9 +23,6 @@ const FUENTES = {
   senal: require('../../assets/sonidos/senal.wav'),
   alarma: require('../../assets/sonidos/alarma.wav'),
   tic: require('../../assets/sonidos/tic.wav'),
-  // Un segundo de ruido de un bit: no se escucha, sólo mantiene abierta la
-  // sesión de audio. Ver `fondo` abajo.
-  silencio: require('../../assets/sonidos/silencio.wav'),
 } as const;
 
 type Nombre = keyof typeof FUENTES;
@@ -42,7 +38,7 @@ function prepararModo() {
   modoListo = true;
   setAudioModeAsync({
     playsInSilentMode: true,
-    shouldPlayInBackground: true,
+    shouldPlayInBackground: false,
     // Sin exclusividad: nadie quiere que un juego de mesa le corte la música.
     interruptionMode: 'mixWithOthers',
   }).catch(() => {});
@@ -126,46 +122,6 @@ function callar() {
     // ya estaba callada
   }
 }
-
-/**
- * Sesión de audio abierta a propósito, sin nada que escuchar.
- *
- * Con la pantalla bloqueada iOS suspende el JavaScript, y un reloj suspendido
- * no avisa nada: ni suena ni vibra hasta que se vuelve a abrir la app. La única
- * forma de que los temporizadores sigan corriendo es que la app esté
- * reproduciendo algo, así que mientras el reloj corre tocamos un bucle
- * inaudible.
- *
- * No depende del interruptor de sonido de Perfil: no se escucha, y es lo que
- * permite que la vibración del final llegue con el teléfono bloqueado. Si iOS
- * igual nos suspende (puede pasar: la sesión es compartida, no exclusiva), el
- * aviso sale al volver a la app, que es como se portaba antes.
- */
-export const fondo = {
-  activar() {
-    if (!sePuede()) return;
-    try {
-      prepararModo();
-      const p = player('silencio');
-      if (!p) return;
-      p.volume = 0.02;
-      p.loop = true;
-      p.play();
-    } catch {
-      // sin sesión: el reloj sigue andando con la app abierta
-    }
-  },
-  soltar() {
-    try {
-      const p = players.get('silencio');
-      if (!p) return;
-      p.loop = false;
-      p.pause();
-    } catch {
-      // ya estaba suelta
-    }
-  },
-};
 
 export const sonido = {
   /** Toque del pulsador. */

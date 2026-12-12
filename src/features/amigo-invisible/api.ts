@@ -4,6 +4,7 @@
 // Lo importante de acá: el sorteo y el reenvío NO son un insert ni un update,
 // son Edge Functions. La asignación nunca pasa por el teléfono.
 
+import { getLang, t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import type { Match, Participante, Sorteo } from './types';
 
@@ -170,17 +171,29 @@ export type ResultadoEnvio = { enviados: number; fallidos: Fallido[] };
 
 /** Los códigos que devuelven las funciones, traducidos a algo que se pueda leer. */
 const MOTIVO: Record<string, string> = {
-  necesita_cuenta: 'Para mandar los correos hace falta una cuenta, no alcanza con entrar como invitado.',
-  estado_invalido: 'Este sorteo ya se sorteó.',
-  cantidad_invalida: 'La cantidad de participantes no sirve para sortear.',
-  sin_solucion: 'Con esas exclusiones no hay reparto posible. Sacá alguna o sumá gente.',
-  sorteo_secreto: 'Este sorteo se creó en secreto: el reparto no se puede ver, y eso no se puede cambiar.',
-  no_encontrado: 'No encontramos el sorteo.',
-  todavia_no_se_sorteo: 'Todavía no se sorteó.',
-  muy_seguido: 'Recién lo mandaste. Esperá un minuto y probá de nuevo.',
-  config_incompleta:
+  necesita_cuenta: t(
+    'Para mandar los correos hace falta una cuenta, no alcanza con entrar como invitado.',
+    'Sending the emails requires an account; a guest session isn’t enough.',
+  ),
+  estado_invalido: t('Este sorteo ya se sorteó.', 'This draw has already been done.'),
+  cantidad_invalida: t('La cantidad de participantes no sirve para sortear.', 'That number of participants can’t be drawn.'),
+  sin_solucion: t(
+    'Con esas exclusiones no hay reparto posible. Sacá alguna o sumá gente.',
+    'With those exclusions there’s no possible match-up. Remove some or add people.',
+  ),
+  sorteo_secreto: t(
+    'Este sorteo se creó en secreto: el reparto no se puede ver, y eso no se puede cambiar.',
+    'This draw was created as secret: the matches can’t be seen, and that can’t be changed.',
+  ),
+  no_encontrado: t('No encontramos el sorteo.', 'We couldn’t find the draw.'),
+  todavia_no_se_sorteo: t('Todavía no se sorteó.', 'It hasn’t been drawn yet.'),
+  muy_seguido: t('Recién lo mandaste. Esperá un minuto y probá de nuevo.', 'You just sent it. Wait a minute and try again.'),
+  config_incompleta: t(
     'Al servidor le faltan las claves de envío de correo. Hay que cargarlas con `supabase secrets set` ' +
-    '(la lista está en supabase/functions/.env.example).',
+      '(la lista está en supabase/functions/.env.example).',
+    'The server is missing the email keys. Load them with `supabase secrets set` ' +
+      '(the list is in supabase/functions/.env.example).',
+  ),
 };
 
 /**
@@ -193,11 +206,12 @@ async function mensajeDeError(error: { context?: Response; message: string }): P
   const codigo = detalle?.error as string | undefined;
   const base = codigo && MOTIVO[codigo] ? MOTIVO[codigo] : (codigo ?? error.message);
   const faltan = detalle?.faltan as string[] | undefined;
-  return Array.isArray(faltan) && faltan.length > 0 ? `${base}\n\nFaltan: ${faltan.join(', ')}.` : base;
+  return Array.isArray(faltan) && faltan.length > 0 ? `${base}\n\n${t('Faltan', 'Missing')}: ${faltan.join(', ')}.` : base;
 }
 
 async function invocar(fn: string, body: Record<string, unknown>): Promise<ResultadoEnvio> {
-  const { data, error } = await supabase.functions.invoke(fn, { body });
+  // `lang`: el mail sale en el idioma de la app de quien lo manda.
+  const { data, error } = await supabase.functions.invoke(fn, { body: { ...body, lang: getLang() } });
   if (error) throw new Error(await mensajeDeError(error as { context?: Response; message: string }));
   return { enviados: data?.enviados ?? 0, fallidos: data?.fallidos ?? [] };
 }

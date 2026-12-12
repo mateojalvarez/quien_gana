@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Icon } from '@/components/icons';
 import { Notice, useOverlay } from '@/components/overlay';
 import { Body, Button, Field, Label, Row, Screen, Tag, Title, Toggle } from '@/components/ui';
@@ -66,7 +67,7 @@ export default function NuevoSorteo() {
     const m = correo.trim();
     if (!n || !m || lleno) return;
     if (!emailValido(m)) {
-      setAviso(`"${m}" no parece un correo.`);
+      setAviso(t(`"${m}" no parece un correo.`, `"${m}" doesn’t look like an email.`));
       return;
     }
     haptic.tap();
@@ -91,7 +92,7 @@ export default function NuevoSorteo() {
     try {
       contactos = await contactosDelGrupo(grupo.id);
     } catch {
-      setAviso('No se pudieron traer los correos del grupo: completalos a mano.');
+      setAviso(t('No se pudieron traer los correos del grupo: completalos a mano.', 'Couldn’t get the group’s emails: fill them in by hand.'));
     } finally {
       setTrayendo(false);
     }
@@ -116,7 +117,7 @@ export default function NuevoSorteo() {
 
   async function sortear() {
     if (!nombre.trim()) {
-      setAviso('Ponele un nombre al sorteo.');
+      setAviso(t('Ponele un nombre al sorteo.', 'Give the draw a name.'));
       return;
     }
     if (!listo.ok) {
@@ -125,11 +126,17 @@ export default function NuevoSorteo() {
     }
 
     const ok = await overlay.confirm({
-      title: `¿Sortear y mandar ${gente.length} correos?`,
+      title: t(`¿Sortear y mandar ${gente.length} correos?`, `Draw and send ${gente.length} emails?`),
       message: revela
-        ? 'Después de esto no se puede deshacer ni cambiar la lista. Vas a poder ver el reparto entero, y a cada uno le va a decir en su correo que vos podés verlo.'
-        : 'Después de esto no se puede deshacer ni cambiar la lista. Ni vos vas a poder ver a quién le tocó cada uno, y tampoco se puede cambiar de opinión más tarde.',
-      confirmLabel: 'Sortear y enviar',
+        ? t(
+            'Después de esto no se puede deshacer ni cambiar la lista. Vas a poder ver el reparto entero, y a cada uno le va a decir en su correo que vos podés verlo.',
+            'After this you can’t undo it or change the list. You’ll be able to see every match, and each email will tell its reader that you can.',
+          )
+        : t(
+            'Después de esto no se puede deshacer ni cambiar la lista. Ni vos vas a poder ver a quién le tocó cada uno, y tampoco se puede cambiar de opinión más tarde.',
+            'After this you can’t undo it or change the list. Not even you will see who got whom, and you can’t change your mind later.',
+          ),
+      confirmLabel: t('Sortear y enviar', 'Draw and send'),
     });
     if (!ok) return;
 
@@ -150,8 +157,8 @@ export default function NuevoSorteo() {
       router.replace(`/amigo-invisible/${id}`);
       if (r.fallidos.length > 0) {
         await overlay.notice({
-          title: `Salieron ${r.enviados} de ${gente.length}`,
-          message: 'Los que fallaron quedan marcados en la lista y se pueden reenviar de a uno.',
+          title: t(`Salieron ${r.enviados} de ${gente.length}`, `${r.enviados} of ${gente.length} sent`),
+          message: t('Los que fallaron quedan marcados en la lista y se pueden reenviar de a uno.', 'The failed ones are marked in the list and can be resent one by one.'),
         });
       }
     } catch (e) {
@@ -166,42 +173,42 @@ export default function NuevoSorteo() {
 
   return (
     <Screen
-      title="Nuevo sorteo"
-      meta="Amigo invisible"
+      title={t('Nuevo sorteo', 'New draw')}
+      meta={t('Amigo invisible', 'Secret Santa')}
       footer={
         <Button
-          label="Sortear y enviar"
+          label={t('Sortear y enviar', 'Draw and send')}
           trailingIcon="arrowRight"
           loading={mandando}
           disabled={!listo.ok || !nombre.trim() || mandando}
-          meta={gente.length < LIMITES.min ? `Mínimo ${LIMITES.min}` : undefined}
+          meta={gente.length < LIMITES.min ? t(`Mínimo ${LIMITES.min}`, `At least ${LIMITES.min}`) : undefined}
           onPress={sortear}
         />
       }
     >
       <Field
-        label="Nombre del sorteo"
+        label={t('Nombre del sorteo', 'Draw name')}
         value={nombre}
         onChangeText={setNombre}
-        placeholder="Navidad en casa"
+        placeholder={t('Navidad en casa', 'Christmas at home')}
         maxLength={60}
         style={{ marginTop: space.xl }}
       />
 
       <Field
-        label="Presupuesto (opcional)"
+        label={t('Presupuesto (opcional)', 'Budget (optional)')}
         value={presupuesto}
         onChangeText={setPresupuesto}
-        placeholder="hasta $20.000"
+        placeholder={t('hasta $20.000', 'up to $30')}
         maxLength={40}
         style={{ marginTop: space.lg }}
       />
 
       <Field
-        label="Mensaje para todos (opcional)"
+        label={t('Mensaje para todos (opcional)', 'Message for everyone (optional)')}
         value={mensaje}
         onChangeText={setMensaje}
-        placeholder="Nos juntamos el 24 a las 21 en casa de Ana."
+        placeholder={t('Nos juntamos el 24 a las 21 en casa de Ana.', 'We meet on the 24th at 9pm at Ana’s.')}
         multiline
         maxLength={500}
         style={{ marginTop: space.lg }}
@@ -210,40 +217,48 @@ export default function NuevoSorteo() {
       {/* Las dos decisiones que no se pueden cambiar después */}
       <Row style={{ marginTop: space.xxl, justifyContent: 'space-between', minHeight: touch + 12, gap: space.lg }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Title style={{ fontSize: 16 }}>Participo yo</Title>
+          <Title style={{ fontSize: 16 }}>{t('Participo yo', 'I’m taking part')}</Title>
           <Label color={c.muted} style={{ fontFamily: fonts.medium }}>
-            {juego ? 'Entrás en el sorteo y te llega tu correo como a todos.' : 'Organizás pero no te toca nadie.'}
+            {juego
+                ? t('Entrás en el sorteo y te llega tu correo como a todos.', 'You’re in the draw and get your email like everyone else.')
+                : t('Organizás pero no te toca nadie.', 'You organize but don’t get anyone.')}
           </Label>
         </View>
-        <Toggle value={juego} onChange={participarYo} label="Participo yo" />
+        <Toggle value={juego} onChange={participarYo} label={t('Participo yo', 'I’m taking part')} />
       </Row>
 
       <Row style={{ marginTop: space.lg, justifyContent: 'space-between', minHeight: touch + 12, gap: space.lg }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Title style={{ fontSize: 16 }}>Puedo ver el reparto</Title>
+          <Title style={{ fontSize: 16 }}>{t('Puedo ver el reparto', 'I can see the matches')}</Title>
           <Label color={c.muted} style={{ fontFamily: fonts.medium }}>
             {revela
-              ? 'Vas a ver quién le regala a quién. A cada uno se lo va a decir su correo.'
-              : 'Nadie ve el reparto, vos tampoco.'}
+              ? t('Vas a ver quién le regala a quién. A cada uno se lo va a decir su correo.', 'You’ll see who gives to whom. Each email will say so.')
+              : t('Nadie ve el reparto, vos tampoco.', 'Nobody sees the matches, not even you.')}
           </Label>
         </View>
-        <Toggle value={revela} onChange={(v) => { setRevela(v); setAviso(null); }} label="Puedo ver el reparto" />
+        <Toggle value={revela} onChange={(v) => { setRevela(v); setAviso(null); }} label={t('Puedo ver el reparto', 'I can see the matches')} />
       </Row>
 
       <Body color={c.muted} style={{ marginTop: space.sm, fontSize: 14 }}>
-        Esto se elige una sola vez: una vez sorteado no se puede cambiar, porque el correo de cada participante
-        ya le dijo cuál de los dos era.
+        {t(
+          'Esto se elige una sola vez: una vez sorteado no se puede cambiar, porque el correo de cada participante ' +
+            'ya le dijo cuál de los dos era.',
+          'You choose this once: after the draw it can’t change, because each participant’s email already told them which it was.',
+        )}
       </Body>
 
       {juego && revela ? (
         <Body color={c.muted} style={{ marginTop: space.md, fontSize: 14 }}>
-          Ojo: si participás y además mirás el reparto, te vas a enterar de quién te regala a vos.
+          {t(
+            'Ojo: si participás y además mirás el reparto, te vas a enterar de quién te regala a vos.',
+            'Heads up: if you take part and also look at the matches, you’ll find out who’s giving to you.',
+          )}
         </Body>
       ) : null}
 
       {/* Participantes */}
       <Row style={{ marginTop: space.xxl, justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Title style={{ fontSize: 20 }}>Participantes</Title>
+        <Title style={{ fontSize: 20 }}>{t('Participantes', 'Participants')}</Title>
         <Label style={{ fontVariant: ['tabular-nums'] }}>{gente.length}</Label>
       </Row>
 
@@ -262,9 +277,9 @@ export default function NuevoSorteo() {
             <TextInput
               value={quien}
               onChangeText={setQuien}
-              placeholder="Nombre"
+              placeholder={t('Nombre', 'Name')}
               placeholderTextColor={c.hint}
-              accessibilityLabel="Nombre del participante"
+              accessibilityLabel={t('Nombre del participante', 'Participant name')}
               autoCapitalize="words"
               maxLength={40}
               style={{ fontFamily: fonts.medium, fontSize: 16, color: c.ink, paddingVertical: space.md }}
@@ -284,9 +299,9 @@ export default function NuevoSorteo() {
               value={correo}
               onChangeText={setCorreo}
               onSubmitEditing={sumar}
-              placeholder="Correo"
+              placeholder={t('Correo', 'Email')}
               placeholderTextColor={c.hint}
-              accessibilityLabel="Correo del participante"
+              accessibilityLabel={t('Correo del participante', 'Participant email')}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -300,7 +315,7 @@ export default function NuevoSorteo() {
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Agregar participante"
+          accessibilityLabel={t('Agregar participante', 'Add participant')}
           accessibilityState={{ disabled: !puedeAgregar }}
           disabled={!puedeAgregar}
           onPress={sumar}
@@ -322,7 +337,7 @@ export default function NuevoSorteo() {
       {grupo && grupo.members.length + (locals[grupo.id]?.length ?? 0) > 1 ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Traer los integrantes de ${grupo.name}`}
+          accessibilityLabel={t(`Traer los integrantes de ${grupo.name}`, `Bring in the members of ${grupo.name}`)}
           onPress={traerDelGrupo}
           disabled={trayendo}
           style={({ pressed }) => ({ marginTop: space.md, alignSelf: 'flex-start', opacity: pressed || trayendo ? 0.6 : 1 })}
@@ -330,7 +345,7 @@ export default function NuevoSorteo() {
           <Row style={{ gap: 6 }}>
             <Icon name="users" size={16} color={c.ink} />
             <Label color={c.ink} style={{ textDecorationLine: 'underline' }}>
-              Traer los de {grupo.name}
+              {t(`Traer los de ${grupo.name}`, `Bring in ${grupo.name}`)}
             </Label>
           </Row>
         </Pressable>
@@ -338,7 +353,10 @@ export default function NuevoSorteo() {
 
       {gente.length === 0 ? (
         <Body color={c.muted} style={{ marginTop: space.lg }}>
-          Cada uno recibe un correo con el nombre de la persona a la que le regala. Nadie más ve ese nombre.
+          {t(
+            'Cada uno recibe un correo con el nombre de la persona a la que le regala. Nadie más ve ese nombre.',
+            'Each one gets an email with the name of the person they’re giving to. Nobody else sees that name.',
+          )}
         </Body>
       ) : (
         <View style={{ marginTop: space.lg, gap: space.sm }}>
@@ -351,20 +369,20 @@ export default function NuevoSorteo() {
                     <Label color={c.ink} style={{ fontSize: 15 }} numberOfLines={1}>
                       {p.name}
                     </Label>
-                    {p.yo ? <Tag label="Vos" bg={palette.salvia} color={c.ink} /> : null}
+                    {p.yo ? <Tag label={t('Vos', 'You')} bg={palette.salvia} color={c.ink} /> : null}
                   </Row>
                   <Label color={falta ? c.bad : c.muted} style={{ fontSize: 13 }} numberOfLines={1}>
-                    {p.email || 'Falta el correo'}
+                    {p.email || t('Falta el correo', 'Email missing')}
                   </Label>
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Poner el correo de ${p.name}`}
+                  accessibilityLabel={t(`Poner el correo de ${p.name}`, `Set ${p.name}’s email`)}
                   hitSlop={6}
                   onPress={async () => {
                     const nuevo = await overlay.prompt({
-                      title: `Correo de ${p.name}`,
-                      placeholder: 'alguien@ejemplo.com',
+                      title: t(`Correo de ${p.name}`, `${p.name}’s email`),
+                      placeholder: t('alguien@ejemplo.com', 'someone@example.com'),
                       initial: p.email,
                     });
                     if (nuevo !== null) {
@@ -378,7 +396,7 @@ export default function NuevoSorteo() {
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Quitar a ${p.name}`}
+                  accessibilityLabel={t(`Quitar a ${p.name}`, `Remove ${p.name}`)}
                   hitSlop={6}
                   onPress={() => {
                     haptic.light();
@@ -406,8 +424,12 @@ export default function NuevoSorteo() {
 
       {gente.length >= LIMITES.min && gente.length < LIMITES.comodo ? (
         <Body color={c.muted} style={{ marginTop: space.lg, fontSize: 14 }}>
-          Con {gente.length} el secreto se adivina bastante: sabiendo a quién le tocó uno, el resto se deduce
-          casi solo. De {LIMITES.comodo} para arriba se pone interesante.
+          {t(
+            `Con ${gente.length} el secreto se adivina bastante: sabiendo a quién le tocó uno, el resto se deduce ` +
+              `casi solo. De ${LIMITES.comodo} para arriba se pone interesante.`,
+            `With ${gente.length} the secret is easy to guess: knowing one match, the rest almost follows. ` +
+              `From ${LIMITES.comodo} up it gets interesting.`,
+          )}
         </Body>
       ) : null}
 

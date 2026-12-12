@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { useOverlay } from '@/components/overlay';
@@ -63,10 +64,10 @@ export default function Ruleta() {
     const que = await overlay.pick<'sacar' | 'otra'>(
       premio.name,
       [
-        { label: 'Sacarlo de la ruleta', value: 'sacar' },
-        { label: 'Girar de nuevo', value: 'otra' },
+        { label: t('Sacarlo de la ruleta', 'Remove it from the wheel'), value: 'sacar' },
+        { label: t('Girar de nuevo', 'Spin again'), value: 'otra' },
       ],
-      premios.length > 1 ? `Quedan ${premios.length} premios en la rueda.` : undefined,
+      premios.length > 1 ? t(`Quedan ${premios.length} premios en la rueda.`, `${premios.length} prizes left on the wheel.`) : undefined,
     );
 
     if (que === 'sacar') {
@@ -79,9 +80,9 @@ export default function Ruleta() {
 
   async function vaciar() {
     const ok = await overlay.confirm({
-      title: '¿Vaciar la ruleta?',
-      message: 'Se borran los premios cargados y los que ya salieron.',
-      confirmLabel: 'Vaciar',
+      title: t('¿Vaciar la ruleta?', 'Clear the wheel?'),
+      message: t('Se borran los premios cargados y los que ya salieron.', 'All prizes, including the ones already drawn, will be removed.'),
+      confirmLabel: t('Vaciar', 'Clear'),
     });
     if (ok) {
       haptic.warning();
@@ -92,8 +93,8 @@ export default function Ruleta() {
 
   return (
     <Screen
-      title="Ruleta"
-      meta="Premios"
+      title={t('Ruleta', 'Wheel')}
+      meta={t('Premios', 'Prizes')}
       decor={
         <View style={{ position: 'absolute', right: -4, top: 8 }} pointerEvents="none">
           <Clay name="destello" size={112} />
@@ -101,9 +102,9 @@ export default function Ruleta() {
       }
       footer={
         <Button
-          label={girando ? 'Girando…' : 'Girar'}
+          label={girando ? t('Girando…', 'Spinning…') : t('Girar', 'Spin')}
           disabled={!puedeGirar}
-          meta={premios.length < LIMITES.minPremios ? `Mínimo ${LIMITES.minPremios} premios` : undefined}
+          meta={premios.length < LIMITES.minPremios ? t(`Mínimo ${LIMITES.minPremios} premios`, `At least ${LIMITES.minPremios} prizes`) : undefined}
           onPress={girar}
         />
       }
@@ -124,9 +125,9 @@ export default function Ruleta() {
             value={nombre}
             onChangeText={setNombre}
             onSubmitEditing={sumar}
-            placeholder="Agregar premio"
+            placeholder={t('Agregar premio', 'Add prize')}
             placeholderTextColor={c.hint}
-            accessibilityLabel="Nombre del premio"
+            accessibilityLabel={t('Nombre del premio', 'Prize name')}
             returnKeyType="next"
             // El teclado no se cierra al agregar: cargar diez premios seguidos
             // es el caso normal de esta pantalla.
@@ -139,7 +140,7 @@ export default function Ruleta() {
         </Row>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Agregar premio"
+          accessibilityLabel={t('Agregar premio', 'Add prize')}
           accessibilityState={{ disabled: !nombre.trim() || lleno }}
           disabled={!nombre.trim() || lleno}
           onPress={sumar}
@@ -159,7 +160,10 @@ export default function Ruleta() {
 
       {lleno ? (
         <Label color={c.muted} style={{ marginTop: space.sm }}>
-          Hasta {LIMITES.maxPremios} premios: más arriba de eso no se leen en la rueda.
+          {t(
+            `Hasta ${LIMITES.maxPremios} premios: más arriba de eso no se leen en la rueda.`,
+            `Up to ${LIMITES.maxPremios} prizes: beyond that they can’t be read on the wheel.`,
+          )}
         </Label>
       ) : null}
 
@@ -169,7 +173,7 @@ export default function Ruleta() {
           <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xxl }}>
             <Clay name="asteriscoTomate" size={88} />
             <Body color={c.muted} style={{ textAlign: 'center' }}>
-              Cargá los premios de a uno y la rueda se arma sola.
+              {t('Cargá los premios de a uno y la rueda se arma sola.', 'Add prizes one by one and the wheel builds itself.')}
             </Body>
           </View>
         ) : (
@@ -179,7 +183,7 @@ export default function Ruleta() {
 
       {premios.length === 1 ? (
         <Body color={c.muted} style={{ marginTop: space.md, textAlign: 'center' }}>
-          Queda uno solo: agregá otro para que haya algo que sortear.
+          {t('Queda uno solo: agregá otro para que haya algo que sortear.', 'Only one left: add another so there’s something to draw.')}
         </Body>
       ) : null}
 
@@ -187,7 +191,7 @@ export default function Ruleta() {
       {premios.length > 0 ? (
         <>
           <Row style={{ marginTop: space.xl, justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <Title style={{ fontSize: 20 }}>En la rueda</Title>
+            <Title style={{ fontSize: 20 }}>{t('En la rueda', 'On the wheel')}</Title>
             <Label style={{ fontVariant: ['tabular-nums'] }}>{premios.length}</Label>
           </Row>
           <View style={{ marginTop: space.md, gap: space.sm }}>
@@ -199,7 +203,7 @@ export default function Ruleta() {
                 </Label>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Quitar ${p.name}`}
+                  accessibilityLabel={t(`Quitar ${p.name}`, `Remove ${p.name}`)}
                   hitSlop={6}
                   disabled={girando}
                   onPress={() => {
@@ -226,7 +230,7 @@ export default function Ruleta() {
       {sacados.length > 0 ? (
         <>
           <Row style={{ marginTop: space.xl, justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <Title style={{ fontSize: 20 }}>Ya salieron</Title>
+            <Title style={{ fontSize: 20 }}>{t('Ya salieron', 'Already drawn')}</Title>
             <Label style={{ fontVariant: ['tabular-nums'] }}>{sacados.length}</Label>
           </Row>
           <View style={{ marginTop: space.md, gap: space.sm }}>
@@ -238,7 +242,7 @@ export default function Ruleta() {
                 </Label>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Devolver ${p.name} a la ruleta`}
+                  accessibilityLabel={t(`Devolver ${p.name} a la ruleta`, `Put ${p.name} back on the wheel`)}
                   hitSlop={6}
                   disabled={girando}
                   onPress={() => {
@@ -248,7 +252,7 @@ export default function Ruleta() {
                   style={({ pressed }) => ({ paddingHorizontal: space.sm, opacity: pressed ? 0.5 : 1 })}
                 >
                   <Label color={c.ink} style={{ textDecorationLine: 'underline' }}>
-                    Devolver
+                    {t('Devolver', 'Put back')}
                   </Label>
                 </Pressable>
               </Row>
@@ -258,7 +262,7 @@ export default function Ruleta() {
       ) : null}
 
       {premios.length + sacados.length > 0 ? (
-        <Button label="Vaciar la ruleta" variant="ghost" size="sm" onPress={vaciar} style={{ marginTop: space.xl }} />
+        <Button label={t('Vaciar la ruleta', 'Clear the wheel')} variant="ghost" size="sm" onPress={vaciar} style={{ marginTop: space.xl }} />
       ) : null}
     </Screen>
   );

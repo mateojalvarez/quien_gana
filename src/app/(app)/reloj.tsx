@@ -2,12 +2,13 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, AppState, Easing, Pressable, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Bar, Button, Card, Display, Label, Num, Row, Screen, Stepper, Title } from '@/components/ui';
 import { agendarFin, cancelarFin, prepararAviso } from '@/features/reloj/aviso';
 import { haptic } from '@/lib/haptics';
 import { reloj as relojAfuera, terminarReloj, type ModoReloj } from '@/live-activity';
-import { fondo, sonido } from '@/lib/sonido';
+import { sonido } from '@/lib/sonido';
 import { border, onPlayerColor, palette, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
@@ -66,12 +67,10 @@ export default function Reloj() {
     modoAfuera.current = '';
   }
 
-  // Mientras el reloj corre, la app mantiene abierta una sesión de audio
-  // inaudible: es lo único que evita que iOS suspenda el temporizador cuando se
-  // bloquea la pantalla, y sin eso el aviso del final nunca llega.
+  // Con la pantalla bloqueada iOS suspende este intervalo: el aviso del final
+  // lo dan AlarmKit o la notificación agendada (ver correrAfuera).
   useEffect(() => {
     if (!running) return;
-    fondo.activar();
 
     const avisar = () => {
       if (avisado.current) return;
@@ -112,7 +111,6 @@ export default function Reloj() {
     return () => {
       clearTimeout(fin);
       clearInterval(id);
-      fondo.soltar();
     };
   }, [running, vuelta]);
 
@@ -122,7 +120,6 @@ export default function Reloj() {
     () => () => {
       sonido.callar();
       haptic.pararAlarma();
-      fondo.soltar();
       limpiarAfuera();
     },
     [],
@@ -184,14 +181,14 @@ export default function Reloj() {
 
   return (
     <Screen
-      title="Reloj"
-      meta="Reloj de arena para turnos"
+      title={t('Reloj', 'Timer')}
+      meta={t('Reloj de arena para turnos', 'An hourglass for turns')}
       footer={
         <View style={{ gap: space.sm }}>
           <Row style={{ gap: space.sm }}>
-            <Button label="Reiniciar" variant="outline" size="sm" style={{ flex: 1 }} onPress={() => pick(duration / 1000)} />
+            <Button label={t('Reiniciar', 'Reset')} variant="outline" size="sm" style={{ flex: 1 }} onPress={() => pick(duration / 1000)} />
             <Button
-              label="Comenzar nuevamente"
+              label={t('Comenzar nuevamente', 'Start again')}
               icon="undo"
               variant="outline"
               size="sm"
@@ -201,7 +198,7 @@ export default function Reloj() {
             />
           </Row>
           <Button
-            label={running ? 'Pausar' : done ? 'Otra vez' : 'Empezar'}
+            label={running ? t('Pausar', 'Pause') : done ? t('Otra vez', 'Again') : t('Empezar', 'Start')}
             icon={running ? 'pause' : 'play'}
             disabled={!running && duration === 0 && remaining === 0}
             onPress={() => {
@@ -221,7 +218,7 @@ export default function Reloj() {
             {fmt(remaining)}
           </Display>
           <Label color={onPlayerColor} style={{ fontSize: 15 }}>
-            {done ? '¡Tiempo!' : avisando ? 'Últimos segundos' : running ? 'Corriendo' : 'Listo'}
+            {done ? t('¡Tiempo!', 'Time’s up!') : avisando ? t('Últimos segundos', 'Last seconds') : running ? t('Corriendo', 'Running') : t('Listo', 'Ready')}
           </Label>
           <View style={{ alignSelf: 'stretch', paddingHorizontal: space.xl, marginTop: space.lg }}>
             <Bar progress={progress} color={palette.tinta} height={12} />
@@ -229,7 +226,7 @@ export default function Reloj() {
         </Card>
       </Titilante>
 
-      <Label style={{ marginTop: space.huge, marginBottom: space.sm }}>Duración</Label>
+      <Label style={{ marginTop: space.huge, marginBottom: space.sm }}>{t('Duración', 'Duration')}</Label>
       <Row style={{ flexWrap: 'wrap', gap: space.sm }}>
         {PRESETS.map((p) => {
           const active = duration === p * 1000;
@@ -275,24 +272,24 @@ export default function Reloj() {
         }}
       >
         <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Title style={{ fontSize: 16 }}>Personalizado</Title>
+          <Title style={{ fontSize: 16 }}>{t('Personalizado', 'Custom')}</Title>
           <Num style={{ fontSize: 17 }}>{fmt((min * 60 + seg) * 1000)}</Num>
         </Row>
         <Row style={{ justifyContent: 'space-between', gap: space.md }}>
           <View style={{ gap: space.sm, alignItems: 'center' }}>
-            <Label>Minutos</Label>
-            <Stepper value={min} onChange={(v) => custom(v, seg)} min={0} max={59} labelMinus="Un minuto menos" labelPlus="Un minuto más" />
+            <Label>{t('Minutos', 'Minutes')}</Label>
+            <Stepper value={min} onChange={(v) => custom(v, seg)} min={0} max={59} labelMinus={t('Un minuto menos', 'One minute less')} labelPlus={t('Un minuto más', 'One minute more')} />
           </View>
           <View style={{ gap: space.sm, alignItems: 'center' }}>
-            <Label>Segundos</Label>
+            <Label>{t('Segundos', 'Seconds')}</Label>
             <Stepper
               value={seg}
               onChange={(v) => custom(min, v)}
               min={0}
               max={55}
               step={5}
-              labelMinus="Cinco segundos menos"
-              labelPlus="Cinco segundos más"
+              labelMinus={t('Cinco segundos menos', 'Five seconds less')}
+              labelPlus={t('Cinco segundos más', 'Five seconds more')}
             />
           </View>
         </Row>

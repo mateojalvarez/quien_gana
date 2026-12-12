@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { dateLocale, plural, t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { useGameMenu } from '@/components/game-parts';
 import { Icon } from '@/components/icons';
@@ -27,6 +28,7 @@ import { groupById, useGrupos } from '@/store/grupos';
 import { sortedGames, useGames } from '@/store/games';
 import { fonts, onPlayerColor, palette, playerColor, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
+import { CONTENT_MAX, columnStyle, useLayout } from '@/theme/layout';
 
 /** Quién va ganando. En Truco es el equipo con más puntos, si hay alguno. */
 function leaderOf(g: Game) {
@@ -68,8 +70,8 @@ const jugadas = (g: Game) =>
       : g.rounds.length;
 
 const NOMBRE = {
-  anotador: 'Anotador',
-  corazones: 'Corazones',
+  anotador: t('Anotador', 'Scorekeeper'),
+  corazones: t('Corazones', 'Hearts'),
   truco: 'Truco',
   generala: 'Generala',
   burako: 'Burako',
@@ -80,15 +82,18 @@ function detalle(g: Game): string {
   if (g.kind === 'torneo') {
     const r = torneoResumen(g);
     const grupo = g.grupoNombre ? ` · ${g.grupoNombre}` : '';
-    return `Torneo · ${r.etapa} · ${r.jugados}/${r.total} partidos${grupo}`;
+    return `${t('Torneo', 'Tournament')} · ${r.etapa} · ${r.jugados}/${r.total} ${t('partidos', 'matches')}${grupo}`;
   }
   if (g.kind === 'truco') return `Truco · ${trucoSummary(g)}`;
   if (g.kind === 'generala') {
     const anotadas = Math.min(...g.players.map((p) => Object.keys(g.sheets[p.id] ?? {}).length));
-    return `Generala · ronda ${Math.min(anotadas + 1, generalaRondas)} de ${generalaRondas} · ${g.players.length} jugadores`;
+    return t(
+      `Generala · ronda ${Math.min(anotadas + 1, generalaRondas)} de ${generalaRondas} · ${g.players.length} jugadores`,
+      `Generala · round ${Math.min(anotadas + 1, generalaRondas)} of ${generalaRondas} · ${g.players.length} players`,
+    );
   }
   const n = g.rounds.length;
-  return `${NOMBRE[g.kind]} · ${n} ${n === 1 ? 'ronda' : 'rondas'} · ${g.players.length} jugadores`;
+  return `${NOMBRE[g.kind]} · ${n} ${plural(n, ['ronda', 'rondas'], ['round', 'rounds'])} · ${g.players.length} ${t('jugadores', 'players')}`;
 }
 
 const hrefOf = (g: Game) =>
@@ -99,13 +104,14 @@ const hrefOf = (g: Game) =>
     : `/${g.kind}/${g.id}`) as Href;
 
 function fechaDeHoy() {
-  const s = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'short' });
+  const s = new Date().toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'short' });
   return s.charAt(0).toUpperCase() + s.slice(1).replace('.', '');
 }
 
 export default function Inicio() {
   const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
+  const { wide } = useLayout();
   const { session } = useAuth();
   const games = useGames((s) => s.games);
   const list = useMemo(() => sortedGames(games), [games]);
@@ -158,20 +164,21 @@ export default function Inicio() {
           paddingTop: space.lg,
           paddingHorizontal: space.xl,
           paddingBottom: insets.bottom + TAB_BAR_SPACE,
+          ...columnStyle(),
         }}
       >
         {/* Saludo y grupo activo */}
         <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Display style={{ fontSize: 26, lineHeight: 31 }} numberOfLines={1}>
-              Hola, {nombre.split(' ')[0]}
+              {t('Hola', 'Hi')}, {nombre.split(' ')[0]}
             </Display>
             <Label style={{ fontFamily: fonts.medium }}>{fechaDeHoy()}</Label>
           </View>
           {grupo ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Grupo activo: ${grupo.name}`}
+              accessibilityLabel={t(`Grupo activo: ${grupo.name}`, `Active group: ${grupo.name}`)}
               onPress={() => {
                 haptic.tap();
                 router.push(`/grupos/${grupo.id}`);
@@ -189,7 +196,7 @@ export default function Inicio() {
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Label style={{ fontFamily: fonts.medium }}>Con</Label>
+              <Label style={{ fontFamily: fonts.medium }}>{t('Con', 'With')}</Label>
               <Label color={c.ink} style={{ fontSize: 14, flexShrink: 1 }} numberOfLines={1}>
                 {grupo.name}
               </Label>
@@ -222,7 +229,7 @@ export default function Inicio() {
             />
             <View style={{ padding: space.lg, flex: 1, justifyContent: 'space-between' }}>
               <View style={{ gap: 1 }}>
-                <Label color={palette.mostaza}>Partida en curso</Label>
+                <Label color={palette.mostaza}>{t('Partida en curso', 'Game in progress')}</Label>
                 <Title style={{ fontSize: 24, maxWidth: 190 }} color={c.inverseInk} numberOfLines={1}>
                   {enCurso.title}
                 </Title>
@@ -251,7 +258,7 @@ export default function Inicio() {
                   }}
                 >
                   <Label color={c.ink} style={{ fontSize: 15 }}>
-                    Seguir
+                    {t('Seguir', 'Continue')}
                   </Label>
                 </View>
               </Row>
@@ -261,7 +268,7 @@ export default function Inicio() {
 
         {/* Favoritos */}
         <View style={{ marginTop: space.xxl }}>
-          <SectionHead title="Favoritos" />
+          <SectionHead title={t('Favoritos', 'Favorites')} />
           {favs.length === 0 ? (
             <Pressable
               accessibilityRole="button"
@@ -271,7 +278,9 @@ export default function Inicio() {
               }}
               style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
             >
-              <Body color={c.muted}>Marcá tus juegos con la estrella en Juegos y van a aparecer acá.</Body>
+              <Body color={c.muted}>
+                {t('Marcá tus juegos con la estrella en Juegos y van a aparecer acá.', 'Star your games in Games and they’ll show up here.')}
+              </Body>
             </Pressable>
           ) : (
             <Row style={{ marginTop: space.lg, flexWrap: 'wrap', gap: space.sm, alignItems: 'flex-start' }}>
@@ -280,7 +289,7 @@ export default function Inicio() {
                   key={t.id}
                   color={t.color}
                   onPress={() => abrir(t)}
-                  style={{ width: '48.4%', height: 104, justifyContent: 'flex-end' }}
+                  style={{ width: wide ? (CONTENT_MAX - space.xl * 2 - space.sm) / 2 : '48.4%', height: 104, justifyContent: 'flex-end' }}
                 >
                   <Clay name={t.clay} size={52} style={{ position: 'absolute', right: space.sm, top: space.sm }} />
                   <View style={{ padding: space.lg, gap: 1 }}>
@@ -300,7 +309,7 @@ export default function Inicio() {
         {/* Frecuentes */}
         {freq.length > 0 ? (
           <View style={{ marginTop: space.xxl }}>
-            <SectionHead title="Frecuentes" meta="este mes" />
+            <SectionHead title={t('Frecuentes', 'Frequent')} meta={t('este mes', 'this month')} />
             <View style={{ marginTop: space.xs }}>
               {freq.map(({ tool, n }) => (
                 <View key={tool.id}>
@@ -335,7 +344,7 @@ export default function Inicio() {
                       {tool.name}
                     </Title>
                     <Label style={{ fontFamily: fonts.semibold, fontVariant: ['tabular-nums'] }}>
-                      {n} {n === 1 ? 'vez' : 'veces'}
+                      {n} {plural(n, ['vez', 'veces'], ['time', 'times'])}
                     </Label>
                     <Icon name="chevronRight" size={18} color={c.muted} />
                   </Pressable>
@@ -349,15 +358,15 @@ export default function Inicio() {
         {/* Torneos de otros */}
         {compartidos.length > 0 ? (
           <View style={{ marginTop: space.huge }}>
-            <SectionHead title="Torneos compartidos" meta={`${compartidos.length}`} />
+            <SectionHead title={t('Torneos compartidos', 'Shared tournaments')} meta={`${compartidos.length}`} />
             <View style={{ gap: space.sm, marginTop: space.xs }}>
-              {compartidos.map((t) => (
+              {compartidos.map((tor) => (
                 <Pressable
-                  key={t.id}
+                  key={tor.id}
                   accessibilityRole="button"
                   onPress={() => {
                     haptic.tap();
-                    router.push(`/torneo/${t.id}` as Href);
+                    router.push(`/torneo/${tor.id}` as Href);
                   }}
                   style={({ pressed }) => ({
                     minHeight: 64,
@@ -373,11 +382,11 @@ export default function Inicio() {
                 >
                   <View style={{ flex: 1, gap: 1 }}>
                     <Title style={{ fontSize: 17 }} color={onPlayerColor} numberOfLines={1}>
-                      {t.title}
+                      {tor.title}
                     </Title>
                     <Label color={onPlayerColor} numberOfLines={1}>
-                      {t.grupoNombre ? `${t.grupoNombre} · ` : ''}
-                      {t.fase === 'terminado' ? 'Terminado' : 'En juego'}
+                      {tor.grupoNombre ? `${tor.grupoNombre} · ` : ''}
+                      {tor.fase === 'terminado' ? t('Terminado', 'Finished') : t('En juego', 'In play')}
                     </Label>
                   </View>
                   <Icon name="chevronRight" size={18} color={onPlayerColor} />
@@ -389,13 +398,13 @@ export default function Inicio() {
 
         {/* Partidas guardadas */}
         <View style={{ marginTop: space.huge }}>
-          <SectionHead title="Partidas" meta={`${list.length} ${list.length === 1 ? 'guardada' : 'guardadas'}`} />
+          <SectionHead title={t('Partidas', 'Games')} meta={`${list.length} ${plural(list.length, ['guardada', 'guardadas'], ['saved', 'saved'])}`} />
 
           {list.length === 0 ? (
             <Card style={{ paddingVertical: space.xxl, alignItems: 'center', gap: space.sm }}>
               <Clay name="trofeo" size={84} />
               <Body color={c.muted} style={{ textAlign: 'center', paddingHorizontal: space.xl }}>
-                Todavía no hay partidas.{'\n'}Empezá con Corazones o el Anotador.
+                {t('Todavía no hay partidas.\nEmpezá con Corazones o el Anotador.', 'No games yet.\nStart with Hearts or the Scorekeeper.')}
               </Body>
             </Card>
           ) : (
@@ -406,7 +415,7 @@ export default function Inicio() {
                   <Pressable
                     key={g.id}
                     accessibilityRole="button"
-                    accessibilityHint="Mantené apretado para ver más acciones"
+                    accessibilityHint={t('Mantené apretado para ver más acciones', 'Press and hold for more actions')}
                     onPress={() => {
                       haptic.tap();
                       router.push(hrefOf(g));
@@ -447,7 +456,7 @@ export default function Inicio() {
                     </View>
                     {lead ? (
                       <View style={{ alignItems: 'flex-end' }}>
-                        <Label>{g.finishedAt ? (g.kind === 'torneo' ? 'Campeón' : 'Ganó') : 'Va ganando'}</Label>
+                        <Label>{g.finishedAt ? (g.kind === 'torneo' ? t('Campeón', 'Champion') : t('Ganó', 'Winner')) : t('Va ganando', 'Leading')}</Label>
                         <Row style={{ gap: 6 }}>
                           <Label color={c.ink} style={{ fontSize: 14 }} numberOfLines={1}>
                             {lead.player.name}
@@ -456,7 +465,7 @@ export default function Inicio() {
                         </Row>
                       </View>
                     ) : (
-                      <Label>{g.kind === 'torneo' ? 'Sin partidos' : 'Sin rondas'}</Label>
+                      <Label>{g.kind === 'torneo' ? t('Sin partidos', 'No matches') : t('Sin rondas', 'No rounds')}</Label>
                     )}
                   </Pressable>
                 );

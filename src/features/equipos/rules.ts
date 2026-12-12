@@ -1,4 +1,5 @@
 // Generador de equipos con restricciones de "no pueden estar juntos".
+import { t } from '../../i18n/core.ts';
 //
 // Repartir gente en k equipos sin que dos enemistados caigan juntos es colorear
 // un grafo con k colores, con el agregado de que los equipos tienen que quedar
@@ -130,11 +131,11 @@ function camarilla(gente: Persona[], enemigos: Map<string, Set<string>>): Person
 const lista = (nombres: string[]) =>
   nombres.length <= 1
     ? (nombres[0] ?? '')
-    : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
+    : `${nombres.slice(0, -1).join(', ')} ${t('y', 'and')} ${nombres[nombres.length - 1]}`;
 
 export function armar(gente: Persona[], restricciones: Restriccion[], k: number): Resultado {
   if (gente.length < k) {
-    return { ok: false, motivo: 'imposible', detalle: `Hay ${gente.length} participantes para ${k} equipos: falta gente.` };
+    return { ok: false, motivo: 'imposible', detalle: t(`Hay ${gente.length} participantes para ${k} equipos: falta gente.`, `There are ${gente.length} participants for ${k} teams: not enough people.`) };
   }
 
   const enemigos = new Map<string, Set<string>>();
@@ -167,7 +168,7 @@ export function armar(gente: Persona[], restricciones: Restriccion[], k: number)
   }
 
   if (parejo?.agotado || libre?.agotado) {
-    return { ok: false, motivo: 'demasiado', detalle: 'Son demasiadas combinaciones. Probá con menos restricciones.' };
+    return { ok: false, motivo: 'demasiado', detalle: t('Son demasiadas combinaciones. Probá con menos restricciones.', 'Too many combinations. Try fewer restrictions.') };
   }
 
   // 3) No existe. Explicar por qué, con nombres. Se ordenan como los cargó el
@@ -178,13 +179,19 @@ export function armar(gente: Persona[], restricciones: Restriccion[], k: number)
     return {
       ok: false,
       motivo: 'imposible',
-      detalle: `${lista(grupo.map((p) => p.name))} no pueden estar juntos entre sí, y hay ${k} equipos. Harían falta ${grupo.length}.`,
+      detalle: t(
+        `${lista(grupo.map((p) => p.name))} no pueden estar juntos entre sí, y hay ${k} equipos. Harían falta ${grupo.length}.`,
+        `${lista(grupo.map((p) => p.name))} can’t be together, and there are ${k} teams. You’d need ${grupo.length}.`,
+      ),
     };
   }
   return {
     ok: false,
     motivo: 'imposible',
-    detalle: `Con esas restricciones no hay forma de repartir ${gente.length} participantes en ${k} equipos.`,
+    detalle: t(
+      `Con esas restricciones no hay forma de repartir ${gente.length} participantes en ${k} equipos.`,
+      `With those restrictions there’s no way to split ${gente.length} participants into ${k} teams.`,
+    ),
   };
 }
 

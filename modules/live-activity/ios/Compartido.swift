@@ -16,6 +16,18 @@ import AlarmKit
 
 public let grupoApp = "group.com.mateoalvarez.quiengana"
 
+// MARK: - Idioma
+
+/// Inglés si el idioma preferido del sistema es inglés; si no, español. Es la
+/// misma regla que usa la app en JS (src/i18n), así el widget y las alarmas
+/// hablan el mismo idioma que las pantallas.
+public let enIngles: Bool = Locale.preferredLanguages.first?.hasPrefix("en") ?? false
+
+/// Elige el texto según el idioma: `tx("Reloj", "Timer")`.
+public func tx(_ es: String, _ en: String) -> String {
+  enIngles ? en : es
+}
+
 // MARK: - Truco
 
 public struct TrucoAttributes: ActivityAttributes {

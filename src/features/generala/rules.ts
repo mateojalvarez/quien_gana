@@ -1,4 +1,5 @@
 // Generala. Los puntajes viven acá y en ningún otro lado.
+import { getLang, t } from '../../i18n/core.ts';
 
 export type Categoria =
   | 'uno' | 'dos' | 'tres' | 'cuatro' | 'cinco' | 'seis'
@@ -12,17 +13,17 @@ export type Dados = number[];
  * `largo` es el que se lee en las sugerencias: "Cincos" se entiende, "5" no.
  */
 export const CATEGORIAS: { id: Categoria; name: string; largo: string; singular: string; hint: string }[] = [
-  { id: 'uno', name: '1', largo: 'Unos', singular: 'uno', hint: '' },
-  { id: 'dos', name: '2', largo: 'Doses', singular: 'dos', hint: '' },
-  { id: 'tres', name: '3', largo: 'Treses', singular: 'tres', hint: '' },
-  { id: 'cuatro', name: '4', largo: 'Cuatros', singular: 'cuatro', hint: '' },
-  { id: 'cinco', name: '5', largo: 'Cincos', singular: 'cinco', hint: '' },
-  { id: 'seis', name: '6', largo: 'Seises', singular: 'seis', hint: '' },
-  { id: 'escalera', name: 'Escalera', largo: 'Escalera', singular: 'escalera', hint: '20/25' },
-  { id: 'full', name: 'Full', largo: 'Full', singular: 'full', hint: '30/35' },
-  { id: 'poker', name: 'Póker', largo: 'Póker', singular: 'póker', hint: '40/45' },
+  { id: 'uno', name: '1', largo: t('Unos', 'Ones'), singular: t('uno', 'one'), hint: '' },
+  { id: 'dos', name: '2', largo: t('Doses', 'Twos'), singular: t('dos', 'two'), hint: '' },
+  { id: 'tres', name: '3', largo: t('Treses', 'Threes'), singular: t('tres', 'three'), hint: '' },
+  { id: 'cuatro', name: '4', largo: t('Cuatros', 'Fours'), singular: t('cuatro', 'four'), hint: '' },
+  { id: 'cinco', name: '5', largo: t('Cincos', 'Fives'), singular: t('cinco', 'five'), hint: '' },
+  { id: 'seis', name: '6', largo: t('Seises', 'Sixes'), singular: t('seis', 'six'), hint: '' },
+  { id: 'escalera', name: t('Escalera', 'Straight'), largo: t('Escalera', 'Straight'), singular: t('escalera', 'straight'), hint: '20/25' },
+  { id: 'full', name: t('Full', 'Full house'), largo: t('Full', 'Full house'), singular: t('full', 'full house'), hint: '30/35' },
+  { id: 'poker', name: t('Póker', 'Four of a kind'), largo: t('Póker', 'Four of a kind'), singular: t('póker', 'four of a kind'), hint: '40/45' },
   { id: 'generala', name: 'Generala', largo: 'Generala', singular: 'generala', hint: '50' },
-  { id: 'doble', name: 'Doble', largo: 'Doble generala', singular: 'doble', hint: '100' },
+  { id: 'doble', name: t('Doble', 'Double'), largo: t('Doble generala', 'Double generala'), singular: t('doble', 'double'), hint: '100' },
 ];
 
 export const RULES = {
@@ -133,21 +134,24 @@ export type Sugerencia = {
 };
 
 const palabra = ['Ningún', 'Un', 'Dos', 'Tres', 'Cuatro', 'Cinco'];
+const word = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
 
 function detalleDe(cat: Categoria, dados: Dados, servida: boolean, puntos: number): string {
   if (esNumero(cat)) {
     const n = cuentas(dados)[NUMEROS[cat]];
     const meta = CATEGORIAS.find((c) => c.id === cat)!;
     // "Tres cuatros", "Un seis", "Ningún dos"
+    // En inglés: "Three fours", "One six", "No twos".
+    if (getLang() === 'en') return `${word[n]} ${n === 1 ? meta.singular : meta.largo.toLowerCase()}`;
     return `${palabra[n]} ${n === 1 || n === 0 ? meta.singular : meta.largo.toLowerCase()}`;
   }
-  if (puntos === 0) return 'No se cumple: anotarla la tacha';
+  if (puntos === 0) return t('No se cumple: anotarla la tacha', 'Not made: scoring it crosses it out');
   // Si salió servida ya está cobrada; si no, decir cuánto se perdió.
   const sinServir = { escalera: RULES.escalera, full: RULES.full, poker: RULES.poker }[
     cat as 'escalera' | 'full' | 'poker'
   ];
-  if (!sinServir) return servida ? 'Servida' : '';
-  return servida ? 'Servida' : `Servida habría valido ${sinServir[1]}`;
+  if (!sinServir) return servida ? t('Servida', 'First roll') : '';
+  return servida ? t('Servida', 'First roll') : t(`Servida habría valido ${sinServir[1]}`, `On the first roll it would be ${sinServir[1]}`);
 }
 
 /**

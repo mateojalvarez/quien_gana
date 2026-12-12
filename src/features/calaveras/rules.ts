@@ -1,4 +1,5 @@
 import type { CalaverasGame, CalaverasRound, Player } from '../types';
+import { t } from '../../i18n/core.ts';
 
 /**
  * Reglas del anotador de Calaveras y piratas (juego de bazas con pedidos).
@@ -31,17 +32,17 @@ export type Bonus = {
 
 /** Bonus por captura. Si tu reglamento dice otra cosa, se corrige sólo acá. */
 export const BONUS: Bonus[] = [
-  { key: 'catorce', label: '14 de color', valor: 10, conjunto: 'base' },
-  { key: 'catorceNegro', label: '14 negro', valor: 20, conjunto: 'base' },
+  { key: 'catorce', label: t('14 de color', 'Colored 14'), valor: 10, conjunto: 'base' },
+  { key: 'catorceNegro', label: t('14 negro', 'Black 14'), valor: 20, conjunto: 'base' },
   // El +5 del 8 de color se juega siempre, no sólo con la expansión.
-  { key: 'ocho', label: '8 de color capturado', valor: 5, conjunto: 'base' },
-  { key: 'sirenaPorPirata', label: 'Sirena capturada por pirata', valor: 20, conjunto: 'base' },
-  { key: 'pirataPorRey', label: 'Pirata capturado por el Rey', valor: 30, conjunto: 'base' },
-  { key: 'reyPorSirena', label: 'Rey capturado por sirena', valor: 40, conjunto: 'base' },
-  { key: 'botin', label: 'Botín con aliado que acertó', valor: 20, conjunto: 'edicionNueva' },
-  { key: 'siete', label: '7 capturado', valor: -5, conjunto: 'expansion' },
-  { key: 'primerOficial', label: 'Primer oficial capturado', valor: 30, conjunto: 'expansion' },
-  { key: 'monstruo', label: 'Monstruo capturado por Davy Jones', valor: 20, conjunto: 'expansion' },
+  { key: 'ocho', label: t('8 de color capturado', 'Colored 8 captured'), valor: 5, conjunto: 'base' },
+  { key: 'sirenaPorPirata', label: t('Sirena capturada por pirata', 'Mermaid captured by a pirate'), valor: 20, conjunto: 'base' },
+  { key: 'pirataPorRey', label: t('Pirata capturado por el Rey', 'Pirate captured by the King'), valor: 30, conjunto: 'base' },
+  { key: 'reyPorSirena', label: t('Rey capturado por sirena', 'King captured by a mermaid'), valor: 40, conjunto: 'base' },
+  { key: 'botin', label: t('Botín con aliado que acertó', 'Loot with an ally who made their bid'), valor: 20, conjunto: 'edicionNueva' },
+  { key: 'siete', label: t('7 capturado', '7 captured'), valor: -5, conjunto: 'expansion' },
+  { key: 'primerOficial', label: t('Primer oficial capturado', 'First mate captured'), valor: 30, conjunto: 'expansion' },
+  { key: 'monstruo', label: t('Monstruo capturado por Davy Jones', 'Monster captured by Davy Jones'), valor: 20, conjunto: 'expansion' },
 ];
 
 export const APUESTAS = [0, 10, 20] as const;

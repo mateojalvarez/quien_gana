@@ -19,6 +19,7 @@ import { cors, json } from '../_compartido/cors.ts';
 import { secretsQueFaltan } from '../_compartido/amigo/config.ts';
 import { cifrarDestino } from '../_compartido/amigo/cripto.ts';
 import { dormir, mandarUno, RESPIRO_MS, type Miembro } from '../_compartido/amigo/envio.ts';
+import { idioma } from '../_compartido/amigo/plantilla.ts';
 import { abrirCartero } from '../_compartido/amigo/mail.ts';
 import { sortear } from '../_compartido/amigo/sorteo.ts';
 
@@ -47,6 +48,8 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => ({}));
   const drawId: string | undefined = body?.drawId;
+  // Idioma de la app de quien manda: decide el idioma del mail. Sin él, español.
+  const lang = idioma(body?.lang);
   if (!drawId) return json({ error: 'falta_draw_id' }, 400);
 
   // Antes del candado: si falta una clave, el sorteo tiene que seguir en
@@ -124,7 +127,7 @@ Deno.serve(async (req) => {
     const fallidos: { memberId: string; name: string; error: string }[] = [];
 
     for (const m of gente) {
-      const r = await mandarUno(admin, cartero, sorteo, m, nombre.get(reparto.get(m.id)!)!);
+      const r = await mandarUno(admin, cartero, sorteo, m, nombre.get(reparto.get(m.id)!)!, lang);
       if (r.ok) enviados++;
       else fallidos.push({ memberId: m.id, name: m.name, error: r.error });
       await dormir(RESPIRO_MS);

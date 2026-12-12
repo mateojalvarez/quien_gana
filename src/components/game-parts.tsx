@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { plural, t } from '@/i18n';
 import type { Game, Player } from '@/features/types';
 import { haptic } from '@/lib/haptics';
 import { summary as trucoSummary } from '@/features/truco/rules';
@@ -12,8 +13,8 @@ import { useOverlay } from './overlay';
 import { Avatar, Bar, Card, Display, Label, Num, Row, Title } from './ui';
 
 const NOMBRE = {
-  anotador: 'Anotador',
-  corazones: 'Corazones',
+  anotador: t('Anotador', 'Scorekeeper'),
+  corazones: t('Corazones', 'Hearts'),
   truco: 'Truco',
   generala: 'Generala',
   burako: 'Burako',
@@ -22,10 +23,10 @@ const NOMBRE = {
 
 function resumen(game: Game): string {
   if (game.kind === 'truco') return `Truco · ${trucoSummary(game)}`;
-  if (game.kind === 'generala') return `Generala · ${game.players.length} jugadores`;
-  if (game.kind === 'torneo') return `Torneo · ${game.participantes.length} participantes`;
+  if (game.kind === 'generala') return `Generala · ${game.players.length} ${t('jugadores', 'players')}`;
+  if (game.kind === 'torneo') return t(`Torneo · ${game.participantes.length} participantes`, `Tournament · ${game.participantes.length} participants`);
   const n = game.rounds.length;
-  return `${NOMBRE[game.kind]} · ${n} ${n === 1 ? 'ronda' : 'rondas'}`;
+  return `${NOMBRE[game.kind]} · ${n} ${plural(n, ['ronda', 'rondas'], ['round', 'rounds'])}`;
 }
 
 /**
@@ -46,7 +47,7 @@ export function useGameMenu() {
         ? []
         : [
             {
-              label: game.kind === 'truco' ? 'Deshacer el último punto' : 'Deshacer última ronda',
+              label: game.kind === 'truco' ? t('Deshacer el último punto', 'Undo last point') : t('Deshacer última ronda', 'Undo last round'),
               icon: 'undo' as const,
               onPress: () => undoRound(game.id),
             },
@@ -56,25 +57,25 @@ export function useGameMenu() {
       title: game.title,
       message: resumen(game),
       items: [
-        ...(opts.onAbrir ? [{ label: 'Abrir', icon: 'arrowRight' as const, onPress: opts.onAbrir }] : []),
+        ...(opts.onAbrir ? [{ label: t('Abrir', 'Open'), icon: 'arrowRight' as const, onPress: opts.onAbrir }] : []),
         ...deshacer,
         ...(game.kind === 'torneo'
           ? [
               {
-                label: 'Compartir y permisos',
+                label: t('Compartir y permisos', 'Sharing and permissions'),
                 icon: 'share' as const,
                 onPress: () => router.push(`/torneo/${game.id}/compartir` as Href),
               },
             ]
           : []),
         {
-          label: 'Cambiar el nombre',
+          label: t('Cambiar el nombre', 'Rename'),
           icon: 'pencil',
           onPress: async () => {
             const nuevo = await overlay.prompt({
-              title: 'Nombre de la partida',
+              title: t('Nombre de la partida', 'Game name'),
               initial: game.title,
-              confirmLabel: 'Guardar',
+              confirmLabel: t('Guardar', 'Save'),
               maxLength: 40,
             });
             if (nuevo) {
@@ -84,24 +85,24 @@ export function useGameMenu() {
           },
         },
         {
-          label: game.finishedAt ? 'Reabrir partida' : 'Terminar partida',
+          label: game.finishedAt ? t('Reabrir partida', 'Reopen game') : t('Terminar partida', 'End game'),
           icon: 'flag',
           onPress: () => finish(game.id, !game.finishedAt),
         },
         {
-          label: 'Eliminar partida',
+          label: t('Eliminar partida', 'Delete game'),
           icon: 'trash',
           destructive: true,
           onPress: async () => {
             const ok = await overlay.confirm({
-              title: '¿Eliminar la partida?',
+              title: t('¿Eliminar la partida?', 'Delete this game?'),
               message:
                 game.kind === 'truco'
-                  ? 'Se borra el tanteador. No se puede deshacer.'
+                  ? t('Se borra el tanteador. No se puede deshacer.', 'The scoreboard will be deleted. This can’t be undone.')
                   : game.kind === 'torneo'
-                    ? 'Se borran sus partidos y su cuadro. No se puede deshacer.'
-                    : 'Se borran sus rondas y su tabla. No se puede deshacer.',
-              confirmLabel: 'Eliminar',
+                    ? t('Se borran sus partidos y su cuadro. No se puede deshacer.', 'Its matches and bracket will be deleted. This can’t be undone.')
+                    : t('Se borran sus rondas y su tabla. No se puede deshacer.', 'Its rounds and table will be deleted. This can’t be undone.'),
+              confirmLabel: t('Eliminar', 'Delete'),
               destructive: true,
             });
             if (!ok) return;
@@ -124,7 +125,7 @@ export function GameMenu({ game }: { game: Game }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Opciones de la partida"
+      accessibilityLabel={t('Opciones de la partida', 'Game options')}
       onPress={() => {
         haptic.tap();
         open();
@@ -141,7 +142,7 @@ export function GameMenu({ game }: { game: Game }) {
       })}
     >
       <Label color={c.ink} style={{ fontSize: 15 }}>
-        Opciones
+        {t('Opciones', 'Options')}
       </Label>
     </Pressable>
   );
@@ -169,12 +170,12 @@ export function WinnerBanner({
       <Row style={{ gap: space.lg }}>
         <Clay name="corona" size={76} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Label color={palette.mostaza}>Partida terminada</Label>
+          <Label color={palette.mostaza}>{t('Partida terminada', 'Game over')}</Label>
           <Display color={palette.marfil} style={{ fontSize: 36, lineHeight: 43 }} numberOfLines={1}>
-            ¡Ganó {name}!
+            {t(`¡Ganó ${name}!`, `${name} wins!`)}
           </Display>
           <Num color={palette.marfil} style={{ fontSize: 16, fontFamily: fonts.medium }}>
-            {total} puntos
+            {total} {t('puntos', 'points')}
           </Num>
         </View>
       </Row>
@@ -220,7 +221,7 @@ export function StandingsList({
   rows,
   players,
   note,
-  leaderKicker = 'Va ganando',
+  leaderKicker = t('Va ganando', 'Leading'),
   leaderExtra,
 }: {
   rows: { player: Player; total: number }[];
@@ -335,7 +336,7 @@ export function HistoryTable({
             <Pressable
               key={ri}
               accessibilityRole="button"
-              accessibilityLabel={`Ronda ${ri + 1}`}
+              accessibilityLabel={t(`Ronda ${ri + 1}`, `Round ${ri + 1}`)}
               onLongPress={() => {
                 haptic.light();
                 onLongPressRow?.(ri);

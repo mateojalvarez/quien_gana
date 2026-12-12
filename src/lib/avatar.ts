@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { uid } from './id';
 import { supabase } from './supabase';
+import { t } from '@/i18n';
 
 /**
  * Dos avatares conviven:
@@ -54,8 +55,8 @@ async function pickImage(source: PickSource): Promise<ImagePicker.ImagePickerAss
   if (!permiso.granted) {
     throw new Error(
       source === 'camera'
-        ? 'Necesitamos permiso para usar la cámara. Podés darlo desde Ajustes.'
-        : 'Necesitamos permiso para ver tus fotos. Podés darlo desde Ajustes.',
+        ? t('Necesitamos permiso para usar la cámara. Podés darlo desde Ajustes.', 'We need permission to use the camera. You can grant it in Settings.')
+        : t('Necesitamos permiso para ver tus fotos. Podés darlo desde Ajustes.', 'We need permission to see your photos. You can grant it in Settings.'),
     );
   }
 
@@ -103,7 +104,7 @@ export async function pickAndUploadAvatar(source: PickSource = 'library'): Promi
 
   const { data: userData } = await supabase.auth.getUser();
   const user = userData.user;
-  if (!user) throw new Error('No hay una sesión activa.');
+  if (!user) throw new Error(t('No hay una sesión activa.', 'There’s no active session.'));
 
   const { mime, ext } = tipoYExtension(asset);
   // Nombre nuevo en cada subida: las URLs públicas se cachean fuerte.
@@ -113,7 +114,7 @@ export async function pickAndUploadAvatar(source: PickSource = 'library'): Promi
   // el archivo; mandar el objeto {uri} sube 0 bytes.
   const res = await fetch(asset.uri);
   const bytes = await res.arrayBuffer();
-  if (!bytes.byteLength) throw new Error('No pudimos leer esa imagen.');
+  if (!bytes.byteLength) throw new Error(t('No pudimos leer esa imagen.', 'We couldn’t read that image.'));
 
   const { error } = await supabase.storage.from(BUCKET).upload(path, bytes, {
     contentType: mime,

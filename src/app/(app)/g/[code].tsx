@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { plural, t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Body, Button, Card, Display, Label, Row, Screen, Spinner, Title } from '@/components/ui';
 import { joinByCode, previewInvite } from '@/features/grupos/api';
@@ -21,9 +22,11 @@ import { useTheme } from '@/theme/use-theme';
  * casos sin mentir en ninguno.
  */
 const NO_ENCONTRADO = {
-  titulo: 'No se pudo encontrar el grupo',
-  detalle:
+  titulo: t('No se pudo encontrar el grupo', 'Couldn’t find the group'),
+  detalle: t(
     'El código puede estar mal copiado, o la invitación puede haber vencido: duran 7 días. Pedile al grupo que te mande una nueva.',
+    'The code may be miscopied, or the invite may have expired: they last 7 days. Ask the group for a new one.',
+  ),
 };
 
 type Estado =
@@ -46,8 +49,8 @@ export default function Unirse() {
       ? { paso: 'cargando' }
       : {
           paso: 'error',
-          titulo: 'No se pudo encontrar el grupo',
-          detalle: 'Ese enlace no tiene un código de invitación. Fijate de haberlo copiado entero.',
+          titulo: t('No se pudo encontrar el grupo', 'Couldn’t find the group'),
+          detalle: t('Ese enlace no tiene un código de invitación. Fijate de haberlo copiado entero.', 'That link has no invite code. Make sure you copied all of it.'),
         },
   );
 
@@ -69,7 +72,7 @@ export default function Unirse() {
       })
       .catch(() => {
         if (vivo)
-          setEstado({ paso: 'error', titulo: 'No se pudo abrir', detalle: 'Revisá la conexión y probá de nuevo.' });
+          setEstado({ paso: 'error', titulo: t('No se pudo abrir', 'Couldn’t open it'), detalle: t('Revisá la conexión y probá de nuevo.', 'Check your connection and try again.') });
       });
     return () => {
       vivo = false;
@@ -83,13 +86,15 @@ export default function Unirse() {
     if ('error' in r) {
       const textos: Record<typeof r.error, { titulo: string; detalle: string; accion?: 'perfil' }> = {
         necesita_cuenta: {
-          titulo: 'Primero vinculá una cuenta',
-          detalle:
+          titulo: t('Primero vinculá una cuenta', 'Link an account first'),
+          detalle: t(
             'Como invitado todo vive sólo en este teléfono. Vinculá Apple o Google desde Perfil y volvé a abrir el enlace.',
+            'As a guest everything lives only on this device. Link Apple or Google from Profile and open the link again.',
+          ),
           accion: 'perfil',
         },
         invitacion_invalida: NO_ENCONTRADO,
-        desconocido: { titulo: 'No se pudo entrar', detalle: 'Revisá la conexión y probá de nuevo.' },
+        desconocido: { titulo: t('No se pudo entrar', 'Couldn’t join'), detalle: t('Revisá la conexión y probá de nuevo.', 'Check your connection and try again.') },
       };
       setEstado({ paso: 'error', ...textos[r.error] });
       return;
@@ -101,7 +106,7 @@ export default function Unirse() {
   }
 
   return (
-    <Screen title="Invitación" back>
+    <Screen title={t('Invitación', 'Invitation')} back>
       {estado.paso === 'cargando' ? (
         <Row style={{ marginTop: space.huge, justifyContent: 'center' }}>
           <Spinner color={c.muted} />
@@ -114,7 +119,7 @@ export default function Unirse() {
             {estado.detalle}
           </Body>
           <Button
-            label={estado.accion === 'perfil' ? 'Ir a Perfil' : 'Volver al inicio'}
+            label={estado.accion === 'perfil' ? t('Ir a Perfil', 'Go to Profile') : t('Volver al inicio', 'Back to home')}
             style={{ marginTop: space.sm }}
             onPress={() => router.replace(estado.accion === 'perfil' ? '/perfil' : '/')}
           />
@@ -126,37 +131,43 @@ export default function Unirse() {
             <View style={{ padding: space.xl, gap: 2 }}>
               <Label color={onPlayerColor}>
                 {estado.paso === 'lista' && estado.preview.inviter
-                  ? `${estado.preview.inviter} te invitó a`
-                  : 'Te invitaron a'}
+                  ? t(`${estado.preview.inviter} te invitó a`, `${estado.preview.inviter} invited you to`)
+                  : t('Te invitaron a', 'You’re invited to')}
               </Label>
               <Display style={{ fontSize: 30, lineHeight: 36 }} color={onPlayerColor} numberOfLines={2}>
                 {estado.paso === 'lista' ? estado.preview.groupName : ''}
               </Display>
               <Label color={onPlayerColor} style={{ marginTop: 2 }}>
                 {estado.paso === 'lista'
-                  ? `${estado.preview.members} ${estado.preview.members === 1 ? 'integrante' : 'integrantes'}`
+                  ? `${estado.preview.members} ${plural(estado.preview.members, ['integrante', 'integrantes'], ['member', 'members'])}`
                   : ''}
               </Label>
             </View>
           </Card>
 
           <Body color={c.muted} style={{ marginTop: space.xl }}>
-            Al entrar, los integrantes del grupo aparecen cargados cada vez que empezás una partida.
+            {t(
+              'Al entrar, los integrantes del grupo aparecen cargados cada vez que empezás una partida.',
+              'Once you join, the group’s members are loaded every time you start a game.',
+            )}
           </Body>
 
           {esInvitado ? (
             <Body color={c.bad} style={{ marginTop: space.md, fontSize: 14 }}>
-              Estás como invitado. Vinculá una cuenta desde Perfil para poder entrar a un grupo.
+              {t(
+              'Estás como invitado. Vinculá una cuenta desde Perfil para poder entrar a un grupo.',
+              'You’re a guest. Link an account from Profile to join a group.',
+            )}
             </Body>
           ) : null}
 
           <Button
-            label="Entrar al grupo"
+            label={t('Entrar al grupo', 'Join the group')}
             style={{ marginTop: space.xl }}
             loading={estado.paso === 'uniendo'}
             onPress={unirse}
           />
-          <Button label="Ahora no" variant="ghost" style={{ marginTop: space.xs }} onPress={() => router.replace('/')} />
+          <Button label={t('Ahora no', 'Not now')} variant="ghost" style={{ marginTop: space.xs }} onPress={() => router.replace('/')} />
         </>
       )}
     </Screen>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { HojaSalaCerca } from '@/components/pulsador-parts';
@@ -57,7 +58,7 @@ export default function Pulsador() {
   const nuevas = cerca.salas.filter((s) => !descartadas.has(s.code));
 
   const go = (sala: string, host: boolean) => {
-    const quien = name.trim() || 'Jugador';
+    const quien = name.trim() || t('Jugador', 'Player');
     haptic.tap();
     router.push({ pathname: '/pulsador/sala', params: { code: sala, name: quien, host: host ? '1' : '0' } });
   };
@@ -68,8 +69,8 @@ export default function Pulsador() {
   return (
     <View style={{ flex: 1 }}>
       <Screen
-        title="Pulsador"
-        meta={where === 'mesa' ? 'Un teléfono, varios jugadores' : 'Un teléfono por jugador'}
+        title={t('Pulsador', 'Buzzer')}
+        meta={where === 'mesa' ? t('Un teléfono, varios jugadores', 'One phone, several players') : t('Un teléfono por jugador', 'One phone per player')}
         decor={
           <View style={{ position: 'absolute', right: -4, top: 12 }} pointerEvents="none">
             <Clay name="pulsador" size={88} />
@@ -77,15 +78,15 @@ export default function Pulsador() {
         }
         footer={
           where === 'mesa' ? (
-            <Button label="Jugar" meta={`${players} zonas`} trailingIcon="arrowRight" onPress={() => setPlaying(true)} />
+            <Button label={t('Jugar', 'Play')} meta={t(`${players} zonas`, `${players} zones`)} trailingIcon="arrowRight" onPress={() => setPlaying(true)} />
           ) : undefined
         }
       >
         <Segmented
           style={{ marginTop: space.lg }}
           options={[
-            { value: 'mesa' as Where, label: 'En la mesa' },
-            { value: 'varios' as Where, label: 'Varios equipos' },
+            { value: 'mesa' as Where, label: t('En la mesa', 'At the table') },
+            { value: 'varios' as Where, label: t('Varios equipos', 'Several phones') },
           ]}
           value={where}
           onChange={setWhere}
@@ -129,30 +130,33 @@ function Mesa({
   const { c } = useTheme();
   return (
     <>
-      <Label style={{ marginTop: space.xl, marginBottom: space.sm }}>Jugadores</Label>
+      <Label style={{ marginTop: space.xl, marginBottom: space.sm }}>{t('Jugadores', 'Players')}</Label>
       <Segmented options={[2, 3, 4].map((n) => ({ value: n, label: `${n}` }))} value={players} onChange={setPlayers} />
 
-      <Label style={{ marginTop: space.xl, marginBottom: space.sm }}>Modo</Label>
+      <Label style={{ marginTop: space.xl, marginBottom: space.sm }}>{t('Modo', 'Mode')}</Label>
       <Segmented
         options={[
-          { value: 'libre' as Mode, label: 'Libre' },
-          { value: 'senal' as Mode, label: 'Con señal' },
+          { value: 'libre' as Mode, label: t('Libre', 'Free') },
+          { value: 'senal' as Mode, label: t('Con señal', 'On signal') },
         ]}
         value={mode}
         onChange={setMode}
       />
 
       <Card color={mode === 'libre' ? palette.salvia : palette.tomate} style={{ marginTop: space.xl, padding: space.xl, gap: space.sm }}>
-        <Label color={onPlayerColor}>{mode === 'libre' ? 'Modo libre' : 'Con señal'}</Label>
+        <Label color={onPlayerColor}>{mode === 'libre' ? t('Modo libre', 'Free mode') : t('Con señal', 'On signal')}</Label>
         <Body color={onPlayerColor} style={{ fontSize: 15, lineHeight: 21 }}>
           {mode === 'libre'
-            ? 'Para preguntas y respuestas: el primero que toca su zona se queda con el turno.'
-            : 'Esperen a que la pantalla diga ¡YA! Quien toque antes queda descalificado en esa ronda.'}
+            ? t('Para preguntas y respuestas: el primero que toca su zona se queda con el turno.', 'For quizzes: the first to tap their zone gets the turn.')
+            : t('Esperen a que la pantalla diga ¡YA! Quien toque antes queda descalificado en esa ronda.', 'Wait for the screen to say GO! Anyone who taps early is out for that round.')}
         </Body>
       </Card>
 
       <Body color={c.muted} style={{ marginTop: space.lg, fontSize: 14, lineHeight: 20 }}>
-        Apoyá el teléfono en el centro de la mesa. Las zonas de arriba están giradas para quien está enfrente.
+        {t(
+          'Apoyá el teléfono en el centro de la mesa. Las zonas de arriba están giradas para quien está enfrente.',
+          'Put the phone in the middle of the table. The top zones are flipped for whoever sits across.',
+        )}
       </Body>
     </>
   );
@@ -180,17 +184,17 @@ function Varios({
   return (
     <>
       <Field
-        label="Tu nombre"
+        label={t('Tu nombre', 'Your name')}
         value={name}
         onChangeText={setName}
-        placeholder="Jugador"
+        placeholder={t('Jugador', 'Player')}
         maxLength={14}
         autoCapitalize="words"
         style={{ marginTop: space.xl }}
       />
 
       <Button
-        label="Crear sala"
+        label={t('Crear sala', 'Create room')}
         trailingIcon="arrowRight"
         style={{ marginTop: space.lg }}
         onPress={() => go(makeCode(), true)}
@@ -201,14 +205,14 @@ function Varios({
         <View style={{ marginTop: space.xxl, gap: space.sm }}>
           <Row style={{ gap: 6 }}>
             <Icon name="wifi" size={16} color={c.ink} />
-            <Label color={c.ink}>Salas cerca</Label>
+            <Label color={c.ink}>{t('Salas cerca', 'Rooms nearby')}</Label>
           </Row>
           {cerca.error ? <Label color={c.bad}>{cerca.error}</Label> : null}
           {cerca.salas.map((s) => (
             <Pressable
               key={s.code}
               accessibilityRole="button"
-              accessibilityLabel={`Unirme a la sala de ${s.host}`}
+              accessibilityLabel={t(`Unirme a la sala de ${s.host}`, `Join ${s.host}’s room`)}
               onPress={() => go(s.code, false)}
               style={({ pressed }) => ({
                 minHeight: 60,
@@ -228,7 +232,7 @@ function Varios({
                 </Body>
               </View>
               <Label color={onPlayerColor} style={{ fontSize: 15 }}>
-                Unirme
+                {t('Unirme', 'Join')}
               </Label>
             </Pressable>
           ))}
@@ -236,19 +240,19 @@ function Varios({
       ) : null}
 
       <Button
-        label="Escanear QR"
+        label={t('Escanear QR', 'Scan QR')}
         icon="qr"
         variant="outline"
         style={{ marginTop: space.xxl }}
         onPress={() => {
           haptic.tap();
-          router.push({ pathname: '/pulsador/escanear', params: { name: name.trim() || 'Jugador' } });
+          router.push({ pathname: '/pulsador/escanear', params: { name: name.trim() || t('Jugador', 'Player') } });
         }}
       />
 
       <Row style={{ marginTop: space.lg, gap: space.md, alignItems: 'flex-end' }}>
         <Field
-          label="Entrar con código"
+          label={t('Entrar con código', 'Join with code')}
           value={code}
           onChangeText={(t) => setCode(normalizeCode(t))}
           placeholder="ABCD"
@@ -258,7 +262,7 @@ function Varios({
           style={{ flex: 1 }}
         />
         <Button
-          label="Unirme"
+          label={t('Unirme', 'Join')}
           variant="outline"
           size="sm"
           disabled={code.length < 4}
@@ -268,16 +272,24 @@ function Varios({
       </Row>
 
       <Card color={palette.azul} style={{ marginTop: space.xxl, padding: space.xl, gap: space.sm }}>
-        <Label color={onPlayerColor}>Cómo decide</Label>
+        <Label color={onPlayerColor}>{t('Cómo decide', 'How it decides')}</Label>
         <Body color={onPlayerColor} style={{ fontSize: 15, lineHeight: 21 }}>
-          Cada toque viaja con su hora, no con su orden de llegada. Los teléfonos ajustan su reloj contra el
-          anfitrión al entrar, así que gana el que tocó antes aunque tenga peor señal.
+          {t(
+            'Cada toque viaja con su hora, no con su orden de llegada. Los teléfonos ajustan su reloj contra el ' +
+              'anfitrión al entrar, así que gana el que tocó antes aunque tenga peor señal.',
+            'Each tap carries its time, not its arrival order. Phones sync their clock with the host when ' +
+              'they join, so whoever tapped first wins even with a worse signal.',
+          )}
         </Body>
       </Card>
 
       <Body color={c.muted} style={{ marginTop: space.lg, fontSize: 14, lineHeight: 20 }}>
-        Todos necesitan internet. El que crea la sala hace de árbitro: arranca las rondas y marca si la respuesta
-        fue correcta.
+        {t(
+          'Todos necesitan internet. El que crea la sala hace de árbitro: arranca las rondas y marca si la respuesta ' +
+            'fue correcta.',
+          'Everyone needs internet. Whoever creates the room is the referee: they start the rounds and mark ' +
+            'whether the answer was right.',
+        )}
       </Body>
     </>
   );
@@ -354,10 +366,10 @@ function Arena({ players, mode, onExit }: { players: number; mode: Mode; onExit:
     const isFoul = fouls.includes(i);
     const dim = (winner !== null && !isWinner) || isFoul;
     let caption = `J${i + 1}`;
-    if (isWinner) caption = '¡Primero!';
-    else if (isFoul) caption = 'Antes de tiempo';
-    else if (status === 'go') caption = '¡YA!';
-    else if (status === 'waiting') caption = 'Esperá…';
+    if (isWinner) caption = t('¡Primero!', 'First!');
+    else if (isFoul) caption = t('Antes de tiempo', 'Too early');
+    else if (status === 'go') caption = t('¡YA!', 'GO!');
+    else if (status === 'waiting') caption = t('Esperá…', 'Wait…');
 
     return (
       <View
@@ -409,7 +421,7 @@ function Arena({ players, mode, onExit }: { players: number; mode: Mode; onExit:
       >
         <Pressable accessibilityRole="button" hitSlop={10} onPress={onExit}>
           <Label color={c.inverseInk} style={{ fontSize: 15 }}>
-            Ajustes
+            {t('Ajustes', 'Settings')}
           </Label>
         </Pressable>
         <Pressable
@@ -429,12 +441,12 @@ function Arena({ players, mode, onExit }: { players: number; mode: Mode; onExit:
           }}
         >
           <Label color={onPlayerColor} style={{ fontSize: 15 }}>
-            {status === 'done' ? 'Otra vez' : 'Reiniciar'}
+            {status === 'done' ? t('Otra vez', 'Again') : t('Reiniciar', 'Reset')}
           </Label>
         </Pressable>
         <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.back()}>
           <Label color={c.inverseInk} style={{ fontSize: 15 }}>
-            Salir
+            {t('Salir', 'Leave')}
           </Label>
         </Pressable>
       </Row>

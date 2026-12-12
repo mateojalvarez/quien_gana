@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { Notice, useOverlay } from '@/components/overlay';
@@ -183,9 +184,9 @@ function Sorteo({ juego }: { juego: TorneoGame }) {
 
   async function rehacer() {
     const ok = await overlay.confirm({
-      title: '¿Sortear de nuevo?',
-      message: 'Se borran los equipos y grupos sorteados hasta ahora.',
-      confirmLabel: 'Sortear de nuevo',
+      title: t('¿Sortear de nuevo?', 'Draw again?'),
+      message: t('Se borran los equipos y grupos sorteados hasta ahora.', 'Teams and groups drawn so far will be cleared.'),
+      confirmLabel: t('Sortear de nuevo', 'Draw again'),
       destructive: true,
     });
     if (!ok) return;
@@ -210,17 +211,17 @@ function Sorteo({ juego }: { juego: TorneoGame }) {
   const gruposRevelados = grupos?.grupos.map((_, g) => enGrupos.filter((x) => x.grupo === g).map((x) => x.participante)) ?? [];
   const pendientesGrupo = grupos ? grupos.orden.slice(revelados).map((x) => nombre(x.participante)) : [];
 
-  let titulo = 'Listo';
-  let footer: React.ReactNode = <Button label="Empezar torneo" trailingIcon="arrowRight" onPress={empezar} />;
+  let titulo = t('Listo', 'Done');
+  let footer: React.ReactNode = <Button label={t('Empezar torneo', 'Start tournament')} trailingIcon="arrowRight" onPress={empezar} />;
 
   if (etapa?.tipo === 'equipos') {
-    titulo = `Bombo ${etapa.bombo + 1}`;
+    titulo = t(`Bombo ${etapa.bombo + 1}`, `Pot ${etapa.bombo + 1}`);
     footer = (
       <Row style={{ gap: space.sm }}>
-        <Button label="Todo" variant="outline" style={{ flex: 0, paddingHorizontal: space.xl }} disabled={!!giro} onPress={sortearTodoElBombo} />
+        <Button label={t('Todo', 'All')} variant="outline" style={{ flex: 0, paddingHorizontal: space.xl }} disabled={!!giro} onPress={sortearTodoElBombo} />
         <Button
           style={{ flex: 1 }}
-          label={giro ? 'Sorteando…' : 'Sortear'}
+          label={giro ? t('Sorteando…', 'Drawing…') : t('Sortear', 'Draw')}
           icon="barajar"
           disabled={!!giro}
           onPress={sortearSiguiente}
@@ -228,14 +229,14 @@ function Sorteo({ juego }: { juego: TorneoGame }) {
       </Row>
     );
   } else if (etapa?.tipo === 'grupos') {
-    titulo = 'Grupos';
+    titulo = t('Grupos', 'Groups');
     const todos = grupos && revelados >= grupos.orden.length;
     footer = todos ? (
-      <Button label="Confirmar grupos" trailingIcon="arrowRight" onPress={confirmarGrupos} />
+      <Button label={t('Confirmar grupos', 'Confirm groups')} trailingIcon="arrowRight" onPress={confirmarGrupos} />
     ) : (
       <Row style={{ gap: space.sm }}>
-        <Button label="Todo" variant="outline" style={{ flex: 0, paddingHorizontal: space.xl }} disabled={!!giro} onPress={revelarTodosLosGrupos} />
-        <Button style={{ flex: 1 }} label={giro ? 'Sorteando…' : 'Sortear'} icon="barajar" disabled={!!giro} onPress={sortearGrupoSiguiente} />
+        <Button label={t('Todo', 'All')} variant="outline" style={{ flex: 0, paddingHorizontal: space.xl }} disabled={!!giro} onPress={revelarTodosLosGrupos} />
+        <Button style={{ flex: 1 }} label={giro ? t('Sorteando…', 'Drawing…') : t('Sortear', 'Draw')} icon="barajar" disabled={!!giro} onPress={sortearGrupoSiguiente} />
       </Row>
     );
   }
@@ -248,19 +249,19 @@ function Sorteo({ juego }: { juego: TorneoGame }) {
   return (
     <Screen
       title={titulo}
-      meta={`${juego.title} · sorteo`}
-      right={<IconButton name="undo" label="Sortear de nuevo" onPress={rehacer} />}
+      meta={`${juego.title} · ${t('sorteo', 'draw')}`}
+      right={<IconButton name="undo" label={t('Sortear de nuevo', 'Draw again')} onPress={rehacer} />}
       footer={footer}
     >
       {etapa?.tipo === 'equipos' ? (
         <View style={{ marginTop: space.lg, gap: space.md }}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Label>{juego.origenEquipos === 'manual' ? 'Equipos cargados a mano' : 'Nivel de equipos'}</Label>
+            <Label>{juego.origenEquipos === 'manual' ? t('Equipos cargados a mano', 'Teams entered by hand') : t('Nivel de equipos', 'Team level')}</Label>
             {juego.origenEquipos === 'catalogo' ? <Estrellas valor={juego.bombos[etapa.bombo]?.estrellas ?? 3} size={16} /> : null}
           </Row>
           <Rodillo
             opciones={pendientesBombo}
-            final={giro && parActual ? nombre(parActual.participante) : ultimo ? nombre(ultimo.participante) : '¿Quién sale?'}
+            final={giro && parActual ? nombre(parActual.participante) : ultimo ? nombre(ultimo.participante) : t('¿Quién sale?', 'Who’s next?')}
             clave={giro?.fase === 'participante' ? giro.clave : null}
             onFin={finParticipante}
             color={colorBombo}
@@ -284,14 +285,19 @@ function Sorteo({ juego }: { juego: TorneoGame }) {
             }
           />
           {colaActual?.ampliado ? (
-            <Notice text="No había suficientes equipos con esas estrellas: algunos salen de media estrella arriba o abajo." />
+            <Notice
+              text={t(
+                'No había suficientes equipos con esas estrellas: algunos salen de media estrella arriba o abajo.',
+                'There weren’t enough teams with those stars: some come from half a star above or below.',
+              )}
+            />
           ) : null}
         </View>
       ) : null}
 
       {etapa?.tipo === 'grupos' ? (
         <View style={{ marginTop: space.lg, gap: space.md }}>
-          <Body color={c.muted}>Bombo por bombo: el bombo 1 pone una cabeza de serie en cada grupo.</Body>
+          <Body color={c.muted}>{t('Bombo por bombo: el bombo 1 pone una cabeza de serie en cada grupo.', 'Pot by pot: pot 1 puts a seed in each group.')}</Body>
           <Rodillo
             opciones={pendientesGrupo}
             final={
@@ -299,19 +305,19 @@ function Sorteo({ juego }: { juego: TorneoGame }) {
                 ? nombre(actualGrupo.participante)
                 : grupos && revelados > 0
                   ? nombre(grupos.orden[revelados - 1]!.participante)
-                  : '¿Quién sale?'
+                  : t('¿Quién sale?', 'Who’s next?')
             }
             clave={giro?.fase === 'participante' ? giro.clave : null}
             onFin={() => setTimeout(() => setGiro((g) => (g ? { fase: 'destino', clave: g.clave + '-d' } : g)), 450)}
             color={palette.mostaza}
           />
           <Rodillo
-            opciones={(grupos?.grupos ?? []).map((_, g) => `Grupo ${letraGrupo(g)}`)}
+            opciones={(grupos?.grupos ?? []).map((_, g) => t(`Grupo ${letraGrupo(g)}`, `Group ${letraGrupo(g)}`))}
             final={
               giro?.fase === 'destino' && actualGrupo
-                ? `Grupo ${letraGrupo(actualGrupo.grupo)}`
+                ? t(`Grupo ${letraGrupo(actualGrupo.grupo)}`, `Group ${letraGrupo(actualGrupo.grupo)}`)
                 : !giro && grupos && revelados > 0
-                  ? `Grupo ${letraGrupo(grupos.orden[revelados - 1]!.grupo)}`
+                  ? t(`Grupo ${letraGrupo(grupos.orden[revelados - 1]!.grupo)}`, `Group ${letraGrupo(grupos.orden[revelados - 1]!.grupo)}`)
                   : '?'
             }
             clave={giro?.fase === 'destino' ? giro.clave : null}
@@ -340,9 +346,9 @@ function Sorteo({ juego }: { juego: TorneoGame }) {
       {!etapa ? (
         <View style={{ marginTop: space.xl, alignItems: 'center', gap: space.md }}>
           <Clay name="trofeo" size={120} />
-          <Title style={{ fontSize: 22, textAlign: 'center' }}>Sorteo terminado</Title>
+          <Title style={{ fontSize: 22, textAlign: 'center' }}>{t('Sorteo terminado', 'Draw complete')}</Title>
           <Body color={c.muted} style={{ textAlign: 'center' }}>
-            Revisá cómo quedó y arrancá el torneo. Hasta empezar podés volver a sortear.
+            {t('Revisá cómo quedó y arrancá el torneo. Hasta empezar podés volver a sortear.', 'Check how it turned out and start the tournament. Until then you can draw again.')}
           </Body>
           {juego.grupos ? (
             <Row style={{ flexWrap: 'wrap', gap: space.sm, marginTop: space.sm }}>
@@ -363,7 +369,7 @@ function Sorteo({ juego }: { juego: TorneoGame }) {
 
       {asignados.length ? (
         <View style={{ marginTop: space.xxl, gap: space.sm }}>
-          <Title style={{ fontSize: 18 }}>Equipos sorteados</Title>
+          <Title style={{ fontSize: 18 }}>{t('Equipos sorteados', 'Drawn teams')}</Title>
           {asignados.map((p) => (
             <Animated.View key={p.id} entering={FadeInDown.springify().damping(14)}>
               <Row style={{ minHeight: 52, gap: space.md, borderRadius: radius.field, backgroundColor: c.wash, paddingHorizontal: space.md }}>

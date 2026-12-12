@@ -2,6 +2,7 @@ import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { Notice, useOverlay } from '@/components/overlay';
@@ -59,7 +60,7 @@ function TorneoAjeno({ id }: { id: string }) {
   const { estado, actualizar } = useTorneoRemoto(id, miId);
   if (estado.paso === 'cargando') {
     return (
-      <Screen title="Torneo" scroll={false}>
+      <Screen title={t('Torneo', 'Tournament')} scroll={false}>
         <View style={{ marginTop: space.xl }}>
           <Spinner color={c.muted} />
         </View>
@@ -68,13 +69,13 @@ function TorneoAjeno({ id }: { id: string }) {
   }
   if (estado.paso !== 'listo') {
     return (
-      <Screen title={estado.paso === 'no-existe' ? 'No lo encontramos' : 'Sin conexión'} scroll={false}>
+      <Screen title={estado.paso === 'no-existe' ? t('No lo encontramos', 'Not found') : t('Sin conexión', 'No connection')} scroll={false}>
         <Body color={c.muted} style={{ marginTop: space.lg }}>
           {estado.paso === 'no-existe'
-            ? 'Este torneo no existe o ya no está compartido con vos.'
-            : 'No pudimos traer el torneo. Revisá internet y probá de nuevo.'}
+            ? t('Este torneo no existe o ya no está compartido con vos.', 'This tournament doesn’t exist or is no longer shared with you.')
+            : t('No pudimos traer el torneo. Revisá internet y probá de nuevo.', 'We couldn’t load the tournament. Check your internet and try again.')}
         </Body>
-        <Button label="Volver" variant="outline" style={{ marginTop: space.xl }} onPress={() => router.back()} />
+        <Button label={t('Volver', 'Back')} variant="outline" style={{ marginTop: space.xl }} onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -98,7 +99,7 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
       return true;
     } catch (e) {
       haptic.warning();
-      await overlay.notice({ title: 'No se guardó', message: (e as Error).message ?? 'Probá de nuevo.' });
+      await overlay.notice({ title: t('No se guardó', 'Not saved'), message: (e as Error).message ?? t('Probá de nuevo.', 'Please try again.') });
       return false;
     }
   }
@@ -107,18 +108,18 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
   const vistas: { value: Vista; label: string }[] =
     juego.formato.tipo === 'liga'
       ? [
-          { value: 'tabla', label: 'Tabla' },
-          { value: 'partidos', label: 'Partidos' },
+          { value: 'tabla', label: t('Tabla', 'Table') },
+          { value: 'partidos', label: t('Partidos', 'Matches') },
         ]
       : juego.formato.tipo === 'grupos'
         ? [
-            { value: 'tabla', label: 'Grupos' },
-            { value: 'partidos', label: 'Partidos' },
-            { value: 'cuadro', label: 'Cuadro' },
+            { value: 'tabla', label: t('Grupos', 'Groups') },
+            { value: 'partidos', label: t('Partidos', 'Matches') },
+            { value: 'cuadro', label: t('Cuadro', 'Bracket') },
           ]
         : [
-            { value: 'cuadro', label: 'Cuadro' },
-            { value: 'partidos', label: 'Partidos' },
+            { value: 'cuadro', label: t('Cuadro', 'Bracket') },
+            { value: 'partidos', label: t('Partidos', 'Matches') },
           ];
   const [vista, setVista] = useState<Vista>(juego.formato.tipo === 'playoff' ? 'cuadro' : hayCuadro ? 'cuadro' : 'tabla');
   const [editando, setEditando] = useState<Partido | null>(null);
@@ -130,11 +131,11 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
   async function menu() {
     await overlay.menu({
       title: juego.title,
-      message: `${r.etapa} · ${r.jugados}/${r.total} partidos`,
+      message: `${r.etapa} · ${r.jugados}/${r.total} ${t('partidos', 'matches')}`,
       items: !esAnfitrion
         ? [
             {
-              label: 'Dejar de verlo',
+              label: t('Dejar de verlo', 'Stop following'),
               icon: 'close',
               destructive: true,
               onPress: async () => {
@@ -150,27 +151,27 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
           ]
         : [
         {
-          label: 'Compartir y permisos',
+          label: t('Compartir y permisos', 'Sharing and permissions'),
           icon: 'share',
           onPress: () => router.push(`/torneo/${juego.id}/compartir` as Href),
         },
         {
-          label: 'Renombrar',
+          label: t('Renombrar', 'Rename'),
           icon: 'pencil',
           onPress: async () => {
-            const t = await overlay.prompt({ title: 'Nombre del torneo', initial: juego.title, maxLength: 40 });
-            if (t?.trim()) rename(juego.id, t.trim());
+            const nuevo = await overlay.prompt({ title: t('Nombre del torneo', 'Tournament name'), initial: juego.title, maxLength: 40 });
+            if (nuevo?.trim()) rename(juego.id, nuevo.trim());
           },
         },
         {
-          label: 'Eliminar torneo',
+          label: t('Eliminar torneo', 'Delete tournament'),
           icon: 'trash',
           destructive: true,
           onPress: async () => {
             const ok = await overlay.confirm({
-              title: '¿Eliminar el torneo?',
-              message: 'Se borran todos sus partidos y resultados. No se puede deshacer.',
-              confirmLabel: 'Eliminar',
+              title: t('¿Eliminar el torneo?', 'Delete the tournament?'),
+              message: t('Se borran todos sus partidos y resultados. No se puede deshacer.', 'All its matches and results will be deleted. This can’t be undone.'),
+              confirmLabel: t('Eliminar', 'Delete'),
               destructive: true,
             });
             if (!ok) return;
@@ -187,11 +188,11 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
     if (!puedeEditar(juego, p)) {
       haptic.warning();
       overlay.notice({
-        title: 'Ya no se puede cambiar',
+        title: t('Ya no se puede cambiar', 'Can’t be changed anymore'),
         message:
           p.etapa === 'playoff'
-            ? 'La ronda siguiente ya tiene resultados. Borralos primero para corregir este.'
-            : 'El cuadro del playoff ya se armó con esta tabla.',
+            ? t('La ronda siguiente ya tiene resultados. Borralos primero para corregir este.', 'The next round already has results. Clear them first to fix this one.')
+            : t('El cuadro del playoff ya se armó con esta tabla.', 'The playoff bracket was already built from this table.'),
       });
       return;
     }
@@ -202,9 +203,15 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
   async function resolver(e: Empate) {
     if (!actualizar) return;
     const nombres = e.ids.map((x) => nombreDe(juego, x)).join(', ');
-    const opciones: { label: string; value: 'sorteo' | 'partido' }[] = [{ label: 'Sortear quién queda arriba', value: 'sorteo' }];
-    if (e.ids.length === 2) opciones.push({ label: 'Jugar un partido desempate', value: 'partido' });
-    const que = await overlay.pick('Empate total', opciones, `${nombres} quedaron iguales en puntos, diferencia y goles en contra.`);
+    const opciones: { label: string; value: 'sorteo' | 'partido' }[] = [
+      { label: t('Sortear quién queda arriba', 'Draw who goes above'), value: 'sorteo' },
+    ];
+    if (e.ids.length === 2) opciones.push({ label: t('Jugar un partido desempate', 'Play a tiebreaker match'), value: 'partido' });
+    const que = await overlay.pick(
+      t('Empate total', 'Dead heat'),
+      opciones,
+      t(`${nombres} quedaron iguales en puntos, diferencia y goles en contra.`, `${nombres} are level on points, difference and goals against.`),
+    );
     if (!que) return;
     if (!(await aplicar((g) => (que === 'sorteo' ? resolverPorSorteo(g, e) : crearDesempate(g, e))))) return;
     haptic.success();
@@ -213,9 +220,12 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
 
   async function resortear() {
     const ok = await overlay.confirm({
-      title: '¿Volver a sortear los cruces?',
-      message: 'Se arma otro cuadro con las mismas reglas: ningún 1° contra otro 1° ni contra alguien de su grupo.',
-      confirmLabel: 'Sortear de nuevo',
+      title: t('¿Volver a sortear los cruces?', 'Redraw the matchups?'),
+      message: t(
+        'Se arma otro cuadro con las mismas reglas: ningún 1° contra otro 1° ni contra alguien de su grupo.',
+        'A new bracket is built with the same rules: no group winner meets another winner or someone from their group.',
+      ),
+      confirmLabel: t('Sortear de nuevo', 'Draw again'),
     });
     if (!ok) return;
     if (await aplicar((g) => resortearCruces(g))) haptic.success();
@@ -227,19 +237,19 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
     <View style={{ flex: 1 }}>
     <Screen
       title={juego.title}
-      meta={`${r.etapa} · ${r.jugados}/${r.total} partidos${juego.grupoNombre ? ` · ${juego.grupoNombre}` : ''}`}
-      right={<IconButton name="sliders" label="Opciones del torneo" onPress={menu} />}
+      meta={`${r.etapa} · ${r.jugados}/${r.total} ${t('partidos', 'matches')}${juego.grupoNombre ? ` · ${juego.grupoNombre}` : ''}`}
+      right={<IconButton name="sliders" label={t('Opciones del torneo', 'Tournament options')} onPress={menu} />}
     >
       {campeon ? (
         <View style={{ marginTop: space.lg, borderRadius: radius.cardLg, backgroundColor: palette.mostaza, padding: space.xl, paddingRight: 92, gap: space.xs, overflow: 'hidden' }}>
           <Clay name="corona" size={60} style={{ position: 'absolute', right: space.lg, top: space.lg }} />
-          <Label color={palette.tinta}>Campeón</Label>
+          <Label color={palette.tinta}>{t('Campeón', 'Champion')}</Label>
           <Text style={{ fontFamily: fonts.black, fontSize: 32, color: palette.tinta, letterSpacing: -0.8 }} numberOfLines={2}>
             {campeon.nombre}
           </Text>
           {campeon.equipo ? (
             <Label color={palette.tinta} style={{ fontSize: 16 }}>
-              con {campeon.equipo.nombre}
+              {t('con', 'with')} {campeon.equipo.nombre}
             </Label>
           ) : null}
         </View>
@@ -262,11 +272,11 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
             })}
           >
             <Title style={{ fontSize: 17 }} color={palette.tinta}>
-              {e.grupo !== undefined ? `Empate en el grupo ${letraGrupo(e.grupo)}` : 'Empate en la cima'}
+              {e.grupo !== undefined ? t(`Empate en el grupo ${letraGrupo(e.grupo)}`, `Tie in group ${letraGrupo(e.grupo)}`) : t('Empate en la cima', 'Tie at the top')}
             </Title>
             <Label color={palette.tinta}>
-              {e.ids.map((x) => nombreDe(juego, x)).join(', ')} quedaron iguales en todo.{' '}
-              {desempate ? 'Cargá el partido desempate.' : 'Tocá para sortear o jugar un desempate.'}
+              {e.ids.map((x) => nombreDe(juego, x)).join(', ')} {t('quedaron iguales en todo.', 'are level on everything.')}{' '}
+              {desempate ? t('Cargá el partido desempate.', 'Enter the tiebreaker match.') : t('Tocá para sortear o jugar un desempate.', 'Tap to draw or play a tiebreaker.')}
             </Label>
           </Pressable>
         );
@@ -277,8 +287,8 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
           <Icon name={rol === 'editor' ? 'pencil' : 'eye'} size={16} color={c.muted} />
           <Label style={{ flex: 1 }}>
             {rol === 'editor'
-              ? 'Podés cargar resultados: el anfitrión te dio permiso.'
-              : 'Estás mirando: se actualiza solo cuando se cargan resultados.'}
+              ? t('Podés cargar resultados: el anfitrión te dio permiso.', 'You can enter results: the host gave you permission.')
+              : t('Estás mirando: se actualiza solo cuando se cargan resultados.', 'You’re watching: it updates itself when results come in.')}
           </Label>
         </Row>
       ) : null}
@@ -288,12 +298,12 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
       <View style={{ marginTop: space.lg, gap: space.lg }}>
         {vista === 'tabla' && juego.formato.tipo === 'liga' ? <TablaPosiciones datos={juego} filas={tablaLiga(juego).filas} /> : null}
         {vista === 'tabla' && juego.formato.tipo === 'grupos'
-          ? tablasDeGrupos(juego).map((t, g) => (
+          ? tablasDeGrupos(juego).map((tabla, g) => (
               <TablaPosiciones
                 key={g}
                 datos={juego}
-                filas={t.filas}
-                titulo={`Grupo ${letraGrupo(g)}`}
+                filas={tabla.filas}
+                titulo={t(`Grupo ${letraGrupo(g)}`, `Group ${letraGrupo(g)}`)}
                 clasifican={juego.formato.grupos?.clasificanPorGrupo ?? 0}
               />
             ))
@@ -335,13 +345,13 @@ function Torneo({ juego, rol, actualizar }: { juego: TorneoGame; rol: RolTorneo;
 /* ───────────── Partidos ───────────── */
 
 function seccionDe(p: Partido, juego: TorneoGame): string {
-  if (p.etapa === 'desempate') return 'Desempates';
+  if (p.etapa === 'desempate') return t('Desempates', 'Tiebreakers');
   if (p.etapa === 'playoff') {
     const total = Math.max(...(juego.llaves ?? []).map((l) => l.ronda)) + 1;
     const piernas = juego.partidos.some((q) => q.llave === p.llave && q.pierna === 2);
-    return nombreRonda(p.ronda, total) + (piernas ? (p.pierna === 1 ? ' · Ida' : ' · Vuelta') : '');
+    return nombreRonda(p.ronda, total) + (piernas ? (p.pierna === 1 ? t(' · Ida', ' · 1st leg') : t(' · Vuelta', ' · 2nd leg')) : '');
   }
-  return `Fecha ${p.ronda + 1}`;
+  return t(`Fecha ${p.ronda + 1}`, `Matchday ${p.ronda + 1}`);
 }
 
 function ListaPartidos({
@@ -367,7 +377,7 @@ function ListaPartidos({
     else secciones.push({ titulo: t, partidos: [p] });
   }
   if (secciones.length === 0) {
-    return <Body color={c.muted}>Todavía no hay partidos.</Body>;
+    return <Body color={c.muted}>{t('Todavía no hay partidos.', 'No matches yet.')}</Body>;
   }
   return (
     <>
@@ -398,7 +408,7 @@ function FilaPartido({ juego, p, onPress }: { juego: TorneoGame; p: Partido; onP
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${local?.nombre} contra ${visit?.nombre}`}
+      accessibilityLabel={`${local?.nombre} ${t('contra', 'vs')} ${visit?.nombre}`}
       onPress={onPress}
       disabled={!onPress}
       style={({ pressed }) => ({
@@ -462,7 +472,10 @@ function Cuadro({
       <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.xl }}>
         <Icon name="flag" size={28} color={c.muted} />
         <Body color={c.muted} style={{ textAlign: 'center' }}>
-          Cuando termine la fase de grupos se sortean los cruces: un 1° nunca se cruza con otro 1°, ni con alguien de su grupo.
+          {t(
+            'Cuando termine la fase de grupos se sortean los cruces: un 1° nunca se cruza con otro 1°, ni con alguien de su grupo.',
+            'When the group stage ends the matchups are drawn: a group winner never meets another winner or someone from their group.',
+          )}
         </Body>
       </View>
     );
@@ -471,7 +484,9 @@ function Cuadro({
     <View style={{ gap: space.md }}>
       {juego.formato.tipo === 'grupos' && onResortear && puedeResortearCruces(juego) ? (
         <Row style={{ justifyContent: 'space-between', gap: space.md }}>
-          <Label style={{ flex: 1 }}>Cruces sorteados. Hasta que se juegue un partido se pueden volver a sortear.</Label>
+          <Label style={{ flex: 1 }}>
+            {t('Cruces sorteados. Hasta que se juegue un partido se pueden volver a sortear.', 'Matchups drawn. Until a match is played they can be redrawn.')}
+          </Label>
           <Button label="Re-sortear" icon="barajar" size="sm" variant="outline" onPress={onResortear} />
         </Row>
       ) : null}
@@ -518,7 +533,7 @@ function HojaResultado({
   const penales = pidePenales(partido, gl, gv, juego);
   const listo = !penales || pl !== pv;
   const max = futbol ? 30 : 99;
-  const nombrePenales = futbol ? 'Penales' : 'Desempate';
+  const nombrePenales = futbol ? t('Penales', 'Penalties') : t('Desempate', 'Tiebreak');
 
   const lado = (nombre: string, equipo: string | undefined, valor: number, set: (n: number) => void) => (
     <Row style={{ justifyContent: 'space-between', gap: space.md }}>
@@ -536,8 +551,12 @@ function HojaResultado({
     <Hoja
       visible
       onCerrar={onCerrar}
-      titulo={partido.etapa === 'desempate' ? 'Partido desempate' : futbol ? 'Resultado' : 'Resultado'}
-      mensaje={futbol ? 'Anotá el resultado exacto: la diferencia de gol define la tabla.' : 'Anotá los puntos o sets de cada uno.'}
+      titulo={partido.etapa === 'desempate' ? t('Partido desempate', 'Tiebreaker match') : t('Resultado', 'Result')}
+      mensaje={
+        futbol
+          ? t('Anotá el resultado exacto: la diferencia de gol define la tabla.', 'Enter the exact score: goal difference decides the table.')
+          : t('Anotá los puntos o sets de cada uno.', 'Enter each side’s points or sets.')
+      }
     >
       {lado(local, juego.participantes.find((p) => p.id === partido.local)?.equipo?.nombre, gl, setGl)}
       {lado(visit, juego.participantes.find((p) => p.id === partido.visitante)?.equipo?.nombre, gv, setGv)}
@@ -546,8 +565,8 @@ function HojaResultado({
         <View style={{ borderRadius: radius.field, backgroundColor: c.wash, padding: space.lg, gap: space.md }}>
           <Label color={c.ink}>
             {partido.etapa === 'desempate'
-              ? `Empataron: se define por ${nombrePenales.toLowerCase()}.`
-              : `El global quedó igual: se define por ${nombrePenales.toLowerCase()}.`}
+              ? t(`Empataron: se define por ${nombrePenales.toLowerCase()}.`, `It’s a draw: decided by ${nombrePenales.toLowerCase()}.`)
+              : t(`El global quedó igual: se define por ${nombrePenales.toLowerCase()}.`, `The aggregate is level: decided by ${nombrePenales.toLowerCase()}.`)}
           </Label>
           <Row style={{ justifyContent: 'space-between' }}>
             <Label color={c.ink} style={{ flex: 1 }} numberOfLines={1}>
@@ -561,13 +580,13 @@ function HojaResultado({
             </Label>
             <Stepper value={pv} min={0} max={30} size={38} onChange={setPv} />
           </Row>
-          {!listo ? <Notice text={`Los ${nombrePenales.toLowerCase()} no pueden terminar iguales.`} /> : null}
+          {!listo ? <Notice text={t(`Los ${nombrePenales.toLowerCase()} no pueden terminar iguales.`, `${nombrePenales} can’t end level.`)} /> : null}
         </View>
       ) : null}
 
-      <Button label="Guardar" disabled={!listo} onPress={() => onGuardar(gl, gv, penales ? { l: pl, v: pv } : null)} />
+      <Button label={t('Guardar', 'Save')} disabled={!listo} onPress={() => onGuardar(gl, gv, penales ? { l: pl, v: pv } : null)} />
       {jugado(partido) ? (
-        <Button label="Borrar resultado" variant="ghost" onPress={() => onGuardar(null, null, null)} />
+        <Button label={t('Borrar resultado', 'Clear result')} variant="ghost" onPress={() => onGuardar(null, null, null)} />
       ) : null}
     </Hoja>
   );

@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { t } from '@/i18n';
 import { RULES } from '@/features/truco/rules';
 
 /**
@@ -25,7 +26,7 @@ function Grupo({ n, size, color, off }: { n: number; size: number; color: string
   return (
     <View
       style={{ width: size, height: size }}
-      accessibilityLabel={n === 0 ? 'Sin puntos' : `${n} de ${RULES.perGroup}`}
+      accessibilityLabel={n === 0 ? t('Sin puntos', 'No points') : t(`${n} de ${RULES.perGroup}`, `${n} of ${RULES.perGroup}`)}
       accessible
       // el grupo entero es una sola cosa para el lector de pantalla
       importantForAccessibility={faltan === RULES.perGroup ? 'no-hide-descendants' : 'yes'}

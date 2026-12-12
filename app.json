@@ -9,8 +9,8 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.mateoalvarez.quiengana",
-      "buildNumber": "1",
-      "supportsTablet": false,
+      "buildNumber": "2",
+      "supportsTablet": true,
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
@@ -19,14 +19,21 @@
         "CFBundleDisplayName": "¿Quién gana?",
         "CFBundleDevelopmentRegion": "es",
         "CFBundleLocalizations": [
-          "es"
+          "es",
+          "en"
         ],
         "NSSupportsLiveActivities": true,
         "NSLocalNetworkUsageDescription": "Para encontrar salas del Pulsador en tu misma red wifi.",
         "NSBonjourServices": [
           "_quiengana._tcp"
         ],
-        "NSAlarmKitUsageDescription": "Para que el reloj suene y vibre fuerte al terminar, aunque el teléfono esté bloqueado o en silencio."
+        "NSAlarmKitUsageDescription": "Para que el reloj suene y vibre fuerte al terminar, aunque el teléfono esté bloqueado o en silencio.",
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ]
       },
       "appleTeamId": "X77V463WTL",
       "associatedDomains": [
@@ -66,7 +73,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Para elegir tu foto de perfil.",
-          "cameraPermission": "Para sacarte una foto de perfil."
+          "cameraPermission": "Para sacarte una foto de perfil.",
+          "microphonePermission": false
         }
       ],
       [
@@ -90,7 +98,14 @@
           }
         }
       ],
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": false,
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       [
         "expo-camera",
         {
@@ -107,7 +122,8 @@
           ],
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "reactCompiler": true
@@ -122,6 +138,10 @@
         }
       }
     },
-    "owner": "mateojalvarez"
+    "owner": "mateojalvarez",
+    "locales": {
+      "es": "./locales/es.json",
+      "en": "./locales/en.json"
+    }
   }
 }

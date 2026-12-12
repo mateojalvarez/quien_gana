@@ -46,7 +46,7 @@ struct TrucoLiveActivity: Widget {
           HStack(alignment: .firstTextBaseline) {
             MarcadorChico(nombre: contexto.attributes.nombreNos, puntos: contexto.state.nosotros, alineado: .leading)
             Spacer(minLength: 8)
-            Text("faltan \(faltanDelPuntero(contexto))")
+            Text(verbatim: tx("faltan \(faltanDelPuntero(contexto))", "\(faltanDelPuntero(contexto)) to go"))
               .font(.system(size: 12, weight: .semibold))
               .foregroundStyle(Paleta.mostaza)
             Spacer(minLength: 8)
@@ -85,10 +85,10 @@ private struct TrucoPantallaBloqueada: View {
     VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 8) {
         ClayCartaEspada(lado: 24)
-        Text("Truco · a \(contexto.attributes.target)")
+        Text(verbatim: tx("Truco · a \(contexto.attributes.target)", "Truco · to \(contexto.attributes.target)"))
           .font(.system(size: 13, weight: .semibold))
         Spacer()
-        Text("faltan \(faltanDelPuntero(contexto))")
+        Text(verbatim: tx("faltan \(faltanDelPuntero(contexto))", "\(faltanDelPuntero(contexto)) to go"))
           .font(.system(size: 12, weight: .semibold).monospacedDigit())
           .foregroundStyle(Paleta.apagado)
       }
@@ -378,7 +378,7 @@ private struct RelojGrande: View {
       HStack(spacing: 8) {
         Image(systemName: terminado ? "bell.fill" : "hourglass")
           .foregroundStyle(Paleta.mostaza)
-        Text(terminado ? "¡Tiempo!" : pausado ? "Reloj · en pausa" : "Reloj")
+        Text(verbatim: terminado ? tx("¡Tiempo!", "Time’s up!") : pausado ? tx("Reloj · en pausa", "Timer · paused") : tx("Reloj", "Timer"))
           .font(.system(size: 13, weight: .semibold))
         Spacer()
         Cuenta(fin: fin, restante: restante, pausado: pausado, terminado: terminado, tamano: 36)

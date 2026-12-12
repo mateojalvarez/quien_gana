@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { AppleButton, GoogleButton } from '@/components/auth-buttons';
 import { Clay } from '@/components/clay';
 import { useOverlay } from '@/components/overlay';
@@ -17,6 +18,7 @@ import { supabaseUrl } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
 import { fonts, palette, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
+import { Column } from '@/theme/layout';
 
 const appleWebEnabled = process.env.EXPO_PUBLIC_APPLE_WEB_ENABLED === 'true';
 
@@ -36,8 +38,8 @@ export default function Login() {
   async function run(kind: 'apple' | 'google' | 'guest', fn: () => Promise<unknown>) {
     if (!configured) {
       await overlay.notice({
-        title: 'Supabase sin configurar',
-        message: 'Completá EXPO_PUBLIC_SUPABASE_URL y la publishable key en .env.',
+        title: t('Supabase sin configurar', 'Supabase not configured'),
+        message: t('Completá EXPO_PUBLIC_SUPABASE_URL y la publishable key en .env.', 'Fill in EXPO_PUBLIC_SUPABASE_URL and the publishable key in .env.'),
       });
       return;
     }
@@ -50,18 +52,18 @@ export default function Login() {
       if (isIdentityConflict(e)) {
         // Dos cuentas reales no se combinan solas: hay que entrar con la primera.
         await overlay.notice({
-          title: 'Ese email ya tiene cuenta',
-          message: 'Entrá con el método que usaste la primera vez y vinculá este desde Ajustes.',
+          title: t('Ese email ya tiene cuenta', 'That email already has an account'),
+          message: t('Entrá con el método que usaste la primera vez y vinculá este desde Ajustes.', 'Sign in with the method you used the first time and link this one from Settings.'),
         });
         return;
       }
-      const detail = [err.message ?? 'Probá de nuevo.', err.code, err.status ? `HTTP ${err.status}` : null]
+      const detail = [err.message ?? t('Probá de nuevo.', 'Please try again.'), err.code, err.status ? `HTTP ${err.status}` : null]
         .filter(Boolean)
         .join(' · ');
       // En desarrollo mostramos backend y proveedor: casi siempre el problema es de config.
       console.warn(`[auth:${kind}] ${detail} — backend ${supabaseUrl}`, e);
       await overlay.notice({
-        title: 'No pudimos iniciar sesión',
+        title: t('No pudimos iniciar sesión', 'We couldn’t sign you in'),
         message: __DEV__ ? `${detail}\n\nBackend: ${supabaseUrl}` : detail,
       });
     } finally {
@@ -75,6 +77,9 @@ export default function Login() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
+      {/* Scroll sólo por si la ventana es baja (iPad apaisado o en split view); en teléfono entra entero. */}
+      <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+      <Column style={{ flex: 1 }}>
       <View style={{ flex: 1, paddingHorizontal: space.xl, paddingTop: space.huge }}>
         {/* Tarjeta mostaza con la composición de arcilla, igual que el mockup */}
         <View
@@ -90,7 +95,7 @@ export default function Login() {
         </View>
 
         <View style={{ marginTop: space.xxl, gap: space.sm }}>
-          <Label>Anotadores, dados y pulsadores</Label>
+          <Label>{t('Anotadores, dados y pulsadores', 'Scorekeepers, dice and buzzers')}</Label>
           <Display style={{ fontSize: 46, lineHeight: 55 }}>¿Quién gana?</Display>
         </View>
       </View>
@@ -98,7 +103,7 @@ export default function Login() {
       <View style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.xxl, gap: space.sm }}>
         {showApple ? (
           <AppleButton
-            label="Continuar con Apple"
+            label={t('Continuar con Apple', 'Continue with Apple')}
             loading={busy === 'apple'}
             disabled={busy !== null && busy !== 'apple'}
             onPress={() => run('apple', appleNative ? signInWithAppleNative : () => signInWithOAuth('apple'))}
@@ -106,7 +111,7 @@ export default function Login() {
         ) : null}
 
         <GoogleButton
-          label="Continuar con Google"
+          label={t('Continuar con Google', 'Continue with Google')}
           loading={busy === 'google'}
           disabled={busy !== null && busy !== 'google'}
           onPress={() => run('google', () => signInWithOAuth('google'))}
@@ -126,14 +131,19 @@ export default function Login() {
               textDecorationLine: 'underline',
             }}
           >
-            {busy === 'guest' ? 'Entrando…' : 'Entrar como invitado'}
+            {busy === 'guest' ? t('Entrando…', 'Signing in…') : t('Entrar como invitado', 'Continue as guest')}
           </Text>
         </Pressable>
 
         <Label style={{ textAlign: 'center', fontSize: 12.5, lineHeight: 18, marginHorizontal: space.sm }}>
-          Como invitado, tus partidas quedan solo en este teléfono. Podés vincular una cuenta más tarde desde Ajustes.
+          {t(
+            'Como invitado, tus partidas quedan solo en este teléfono. Podés vincular una cuenta más tarde desde Ajustes.',
+            'As a guest, your games stay only on this device. You can link an account later from Settings.',
+          )}
         </Label>
       </View>
+      </Column>
+      </ScrollView>
     </View>
   );
 }

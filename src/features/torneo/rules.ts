@@ -2,8 +2,10 @@
 // fixture todos contra todos, grupos con cabezas de serie, cuadro de playoff
 // (con byes e ida y vuelta), tablas con desempates y el avance del torneo.
 //
-// Sin imports de runtime: las pruebas corren con `node --test` directo sobre
-// este archivo. El azar entra por parámetro (`rng`) para poder fijarlo.
+// El único import de runtime es el núcleo del idioma, que no depende de nada
+// nativo: las pruebas corren con `node --test` directo sobre este archivo (con
+// la extensión `.ts` explícita, como pide Node). El azar entra por parámetro
+// (`rng`) para poder fijarlo.
 
 import type {
   DatosTorneo,
@@ -15,6 +17,7 @@ import type {
   Partido,
   Participante,
 } from './types';
+import { getLang, t } from '../../i18n/core.ts';
 
 export type Rng = () => number;
 
@@ -383,7 +386,10 @@ export function rondasPlayoff(m: number): number {
 
 export function nombreRonda(ronda: number, total: number): string {
   const faltan = total - 1 - ronda;
-  return ['Final', 'Semifinal', 'Cuartos de final', 'Octavos de final', '16avos de final'][faltan] ?? `Ronda ${ronda + 1}`;
+  const nombres = getLang() === 'en'
+    ? ['Final', 'Semifinal', 'Quarterfinals', 'Round of 16', 'Round of 32']
+    : ['Final', 'Semifinal', 'Cuartos de final', 'Octavos de final', '16avos de final'];
+  return nombres[faltan] ?? t(`Ronda ${ronda + 1}`, `Round ${ronda + 1}`);
 }
 
 /** Cuántos partidos se juegan en una ronda del cuadro (las llaves por bye no juegan). */
@@ -637,7 +643,7 @@ function conteoPlayoff(formato: Formato, m: number): Conteo['detalle'] {
   for (let ronda = 0; ronda < total; ronda++) {
     const llaves = ronda === 0 ? m - p / 2 : p / 2 ** (ronda + 1);
     const piernas = piernasDeRonda(formato, ronda, total);
-    detalle.push({ etiqueta: nombreRonda(ronda, total) + (piernas === 2 ? ' (ida y vuelta)' : ''), partidos: llaves * piernas });
+    detalle.push({ etiqueta: nombreRonda(ronda, total) + (piernas === 2 ? t(' (ida y vuelta)', ' (two legs)') : ''), partidos: llaves * piernas });
   }
   return detalle;
 }
@@ -646,13 +652,19 @@ function conteoPlayoff(formato: Formato, m: number): Conteo['detalle'] {
 export function contarPartidos(formato: Formato, n: number): Conteo {
   let detalle: Conteo['detalle'] = [];
   if (formato.tipo === 'liga') {
-    detalle = [{ etiqueta: formato.idaVuelta ? 'Liga (ida y vuelta)' : 'Liga', partidos: rr(n, formato.idaVuelta) }];
+    detalle = [{ etiqueta: formato.idaVuelta ? t('Liga (ida y vuelta)', 'League (home and away)') : t('Liga', 'League'), partidos: rr(n, formato.idaVuelta) }];
   } else if (formato.tipo === 'grupos') {
     const g = formato.grupos?.cantidad ?? 2;
     const q = formato.grupos?.clasificanPorGrupo ?? 2;
     const grupos = tamanos(n, g).reduce((s, k) => s + rr(k, formato.idaVuelta), 0);
     detalle = [
-      { etiqueta: `Fase de grupos (${g} grupos${formato.idaVuelta ? ', ida y vuelta' : ''})`, partidos: grupos },
+      {
+        etiqueta: t(
+          `Fase de grupos (${g} grupos${formato.idaVuelta ? ', ida y vuelta' : ''})`,
+          `Group stage (${g} groups${formato.idaVuelta ? ', home and away' : ''})`,
+        ),
+        partidos: grupos,
+      },
       ...conteoPlayoff(formato, g * q),
     ];
   } else {
@@ -664,15 +676,15 @@ export function contarPartidos(formato: Formato, n: number): Conteo {
 
 /** null si el formato se puede jugar con n participantes; si no, por qué. */
 export function validarFormato(formato: Formato, n: number): string | null {
-  if (n < 2) return 'Hacen falta al menos 2 participantes.';
+  if (n < 2) return t('Hacen falta al menos 2 participantes.', 'You need at least 2 participants.');
   if (formato.tipo !== 'grupos') return null;
   const g = formato.grupos?.cantidad ?? 0;
   const q = formato.grupos?.clasificanPorGrupo ?? 0;
-  if (g < 2) return 'Hacen falta al menos 2 grupos.';
+  if (g < 2) return t('Hacen falta al menos 2 grupos.', 'You need at least 2 groups.');
   const minimo = Math.min(...tamanos(n, g));
-  if (minimo < 2) return `Con ${n} participantes no alcanza para ${g} grupos.`;
-  if (q < 1) return 'Tiene que clasificar al menos 1 por grupo.';
-  if (q >= minimo) return `Si clasifican ${q} por grupo, en los grupos de ${minimo} pasan todos.`;
+  if (minimo < 2) return t(`Con ${n} participantes no alcanza para ${g} grupos.`, `${n} participants aren’t enough for ${g} groups.`);
+  if (q < 1) return t('Tiene que clasificar al menos 1 por grupo.', 'At least 1 per group has to qualify.');
+  if (q >= minimo) return t(`Si clasifican ${q} por grupo, en los grupos de ${minimo} pasan todos.`, `If ${q} per group qualify, everyone in the groups of ${minimo} goes through.`);
   return null;
 }
 
@@ -1017,18 +1029,18 @@ export function crearDesempate<T extends DatosTorneo>(datos: T, empate: Empate):
 export function resumen(datos: DatosTorneo): { etapa: string; jugados: number; total: number } {
   const total = datos.partidos.length;
   const jugados = datos.partidos.filter(jugado).length;
-  if (datos.fase === 'sorteo') return { etapa: 'Sorteo', jugados, total };
-  if (datos.fase === 'terminado') return { etapa: 'Terminado', jugados, total };
+  if (datos.fase === 'sorteo') return { etapa: t('Sorteo', 'Draw'), jugados, total };
+  if (datos.fase === 'terminado') return { etapa: t('Terminado', 'Finished'), jugados, total };
   if (datos.llaves && datos.llaves.length) {
     const rondas = Math.max(...datos.llaves.map((l) => l.ronda)) + 1;
     const pendiente = datos.partidos.find((p) => p.etapa === 'playoff' && !jugado(p));
     return { etapa: pendiente ? nombreRonda(pendiente.ronda, rondas) : 'Playoff', jugados, total };
   }
-  return { etapa: datos.formato.tipo === 'grupos' ? 'Fase de grupos' : 'Liga', jugados, total };
+  return { etapa: datos.formato.tipo === 'grupos' ? t('Fase de grupos', 'Group stage') : t('Liga', 'League'), jugados, total };
 }
 
 /** Nombre a mostrar de un participante, con su equipo si tiene. */
 export function nombreDe(datos: DatosTorneo, id: string | null): string {
-  if (!id) return 'A definir';
+  if (!id) return t('A definir', 'TBD');
   return datos.participantes.find((p) => p.id === id)?.nombre ?? '—';
 }

@@ -2,6 +2,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { t } from '@/i18n';
 import { jugado, nombreRonda, resultadoLlave } from '@/features/torneo/rules';
 import type { DatosTorneo, Llave, Partido } from '@/features/torneo/types';
 import { border, fonts, palette, radius, space } from '@/theme/tokens';
@@ -134,7 +135,7 @@ export function CuadroVisual({
               }}
             >
               <Clay name="trofeo" size={40} style={{ position: 'absolute', right: space.sm, top: space.sm }} />
-              <Label color={palette.tinta}>Campeón</Label>
+              <Label color={palette.tinta}>{t('Campeón', 'Champion')}</Label>
               <Text
                 numberOfLines={2}
                 style={{ fontFamily: fonts.black, fontSize: 17, color: palette.tinta, marginRight: 40 }}
@@ -178,7 +179,7 @@ function TarjetaLlave({
           numberOfLines={1}
           style={{ flex: 1, fontSize: 14, fontFamily: gana ? fonts.black : fonts.semibold }}
         >
-          {pid ? (p?.nombre ?? '—') : 'A definir'}
+          {pid ? (p?.nombre ?? '—') : t('A definir', 'TBD')}
         </Label>
         {hayGoles ? (
           <Text style={{ fontFamily: fonts.black, fontSize: 15, color: c.ink, fontVariant: ['tabular-nums'] }}>{goles}</Text>
@@ -192,8 +193,8 @@ function TarjetaLlave({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${juego.participantes.find((p) => p.id === l.a)?.nombre ?? 'A definir'} contra ${
-        l.bye ? 'nadie' : (juego.participantes.find((p) => p.id === l.b)?.nombre ?? 'a definir')
+      accessibilityLabel={`${juego.participantes.find((p) => p.id === l.a)?.nombre ?? t('A definir', 'TBD')} ${t('contra', 'vs')} ${
+        l.bye ? t('nadie', 'nobody') : (juego.participantes.find((p) => p.id === l.b)?.nombre ?? t('a definir', 'TBD'))
       }`}
       disabled={!onAbrir || l.bye || !pendiente}
       onPress={() => pendiente && onAbrir?.(pendiente)}
@@ -214,12 +215,12 @@ function TarjetaLlave({
     >
       {linea(l.a, res.global[0], ganaA, ganaB)}
       {l.bye ? (
-        <Label style={{ fontSize: 12, height: 24, lineHeight: 24 }}>Pasa directo</Label>
+        <Label style={{ fontSize: 12, height: 24, lineHeight: 24 }}>{t('Pasa directo', 'Bye')}</Label>
       ) : (
         linea(l.b, res.global[1], ganaB, ganaA)
       )}
       {res.faltanPenales ? (
-        <Label style={{ position: 'absolute', bottom: 2, right: space.md, fontSize: 10 }}>faltan penales</Label>
+        <Label style={{ position: 'absolute', bottom: 2, right: space.md, fontSize: 10 }}>{t('faltan penales', 'penalties pending')}</Label>
       ) : null}
     </Pressable>
   );

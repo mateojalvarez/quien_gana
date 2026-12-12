@@ -5,7 +5,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { aHex, hashToken, tokenMiembro } from './cripto.ts';
 import { enlaces } from './enlaces.ts';
 import type { Cartero } from './mail.ts';
-import { asunto, html, texto } from './plantilla.ts';
+import { asunto, html, texto, type Idioma } from './plantilla.ts';
 
 export type Sorteo = {
   id: string;
@@ -20,10 +20,10 @@ export type Miembro = { id: string; name: string; email: string; attempts: numbe
 
 export type Resultado = { ok: true } | { ok: false; error: string };
 
-const fecha = (iso: string | null) => {
+const fecha = (iso: string | null, lang: Idioma) => {
   if (!iso) return null;
   const [a, m, d] = iso.split('-');
-  return `${d}/${m}/${a}`;
+  return lang === 'en' ? `${m}/${d}/${a}` : `${d}/${m}/${a}`;
 };
 
 export async function mandarUno(
@@ -32,15 +32,17 @@ export async function mandarUno(
   sorteo: Sorteo,
   miembro: Miembro,
   destino: string,
+  lang: Idioma = 'es',
 ): Promise<Resultado> {
   const ahora = new Date().toISOString();
   try {
     const token = await tokenMiembro(sorteo.id, miembro.id);
     const { pixelUrl, recibidoUrl } = enlaces(token);
     const datos = {
+      lang,
       sorteo: sorteo.name,
       mensaje: sorteo.message,
-      fecha: fecha(sorteo.event_date),
+      fecha: fecha(sorteo.event_date, lang),
       presupuesto: sorteo.budget,
       destino,
       para: miembro.name,
@@ -51,7 +53,7 @@ export async function mandarUno(
 
     const providerId = await cartero.enviar({
       para: miembro.email,
-      asunto: asunto(sorteo.name),
+      asunto: asunto(sorteo.name, lang),
       html: html(datos),
       texto: texto(datos),
     });

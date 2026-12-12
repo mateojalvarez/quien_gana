@@ -2,6 +2,7 @@ import { router, type Href } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
+import { dateLocale, t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { Notice, useOverlay } from '@/components/overlay';
@@ -121,7 +122,7 @@ export default function NuevoTorneo() {
   const unidades: Unidad[] =
     modalidad === 'individual'
       ? activos.map((p) => ({ id: p.id, nombre: p.name, integrantes: [p.id] }))
-      : parejasVivas.map(([a, b]) => ({ id: `${a}+${b}`, nombre: `${nombreDe.get(a)} y ${nombreDe.get(b)}`, integrantes: [a, b] }));
+      : parejasVivas.map(([a, b]) => ({ id: `${a}+${b}`, nombre: `${nombreDe.get(a)} ${t('y', '&')} ${nombreDe.get(b)}`, integrantes: [a, b] }));
 
   const bombos = Math.max(1, Math.min(cantBombos, unidades.length || 1));
   const estrellas = estrellasElegidas ?? estrellasPorDefecto(bombos);
@@ -174,8 +175,8 @@ export default function NuevoTorneo() {
   async function elegirGrupo() {
     const SIN = '__sin-grupo__';
     const opcion = await overlay.pick<string>(
-      'Traer participantes de…',
-      [...grupos.map((g) => ({ label: g.name, value: g.id })), { label: 'Sin grupo', value: SIN }],
+      t('Traer participantes de…', 'Bring participants from…'),
+      [...grupos.map((g) => ({ label: g.name, value: g.id })), { label: t('Sin grupo', 'No group'), value: SIN }],
     );
     if (opcion === null) return; // cerró la hoja
     const valor = opcion === SIN ? null : opcion;
@@ -219,8 +220,8 @@ export default function NuevoTorneo() {
     if (!r) {
       haptic.warning();
       overlay.notice({
-        title: 'No se puede',
-        message: 'Con estas reglas no hay forma de armar las parejas. Sacá alguna y probá de nuevo.',
+        title: t('No se puede', 'Can’t do that'),
+        message: t('Con estas reglas no hay forma de armar las parejas. Sacá alguna y probá de nuevo.', 'With these rules the pairs can’t be made. Remove one and try again.'),
       });
       return;
     }
@@ -249,18 +250,18 @@ export default function NuevoTorneo() {
   /* ───── validación por paso ───── */
 
   function problema(p: Paso): string | null {
-    if (p === 'juego') return titulo.trim() ? null : 'Ponele un nombre al torneo.';
+    if (p === 'juego') return titulo.trim() ? null : t('Ponele un nombre al torneo.', 'Give the tournament a name.');
     if (p === 'gente') {
-      if (modalidad === 'parejas' && sueltos.length > 0) return sueltos.length === 1 ? `Falta pareja para ${sueltos[0]!.name}.` : 'Faltan armar parejas.';
-      if (unidades.length < LIMITES.minParticipantes) return 'Hacen falta al menos 2 participantes.';
-      if (unidades.length > LIMITES.maxParticipantes) return `Máximo ${LIMITES.maxParticipantes} participantes.`;
+      if (modalidad === 'parejas' && sueltos.length > 0) return sueltos.length === 1 ? t(`Falta pareja para ${sueltos[0]!.name}.`, `${sueltos[0]!.name} needs a partner.`) : t('Faltan armar parejas.', 'Some pairs are still missing.');
+      if (unidades.length < LIMITES.minParticipantes) return t('Hacen falta al menos 2 participantes.', 'You need at least 2 participants.');
+      if (unidades.length > LIMITES.maxParticipantes) return t(`Máximo ${LIMITES.maxParticipantes} participantes.`, `At most ${LIMITES.maxParticipantes} participants.`);
       return null;
     }
-    if (p === 'bombos') return porBombo.some((b) => b.length === 0) ? 'Hay bombos vacíos: sacá uno o pasá a alguien.' : null;
+    if (p === 'bombos') return porBombo.some((b) => b.length === 0) ? t('Hay bombos vacíos: sacá uno o pasá a alguien.', 'Some pots are empty: remove one or move someone.') : null;
     if (p === 'equipos') {
       if (origen === 'manual') {
         const mal = porBombo.findIndex((u, b) => (manuales[b]?.length ?? 0) !== u.length);
-        return mal >= 0 ? `El bombo ${mal + 1} necesita ${porBombo[mal]!.length} equipos.` : null;
+        return mal >= 0 ? t(`El bombo ${mal + 1} necesita ${porBombo[mal]!.length} equipos.`, `Pot ${mal + 1} needs ${porBombo[mal]!.length} teams.`) : null;
       }
       return null;
     }
@@ -282,7 +283,7 @@ export default function NuevoTorneo() {
       grupoId: grupo?.id ?? null,
       grupoNombre: grupo?.name ?? null,
       participantes,
-      bombos: Array.from({ length: bombos }, (_, b) => ({ nombre: `Bombo ${b + 1}`, estrellas: estrellas[b] ?? 3 })),
+      bombos: Array.from({ length: bombos }, (_, b) => ({ nombre: t(`Bombo ${b + 1}`, `Pot ${b + 1}`), estrellas: estrellas[b] ?? 3 })),
       usaEquipos: conEquipos,
       origenEquipos: origen,
       filtroEquipos: filtro,
@@ -303,7 +304,7 @@ export default function NuevoTorneo() {
     const p = problema(paso);
     if (p) {
       haptic.warning();
-      overlay.notice({ title: 'Falta algo', message: p });
+      overlay.notice({ title: t('Falta algo', 'Something’s missing'), message: p });
       return;
     }
     if (indice === pasos.length - 1) return crear();
@@ -319,8 +320,16 @@ export default function NuevoTorneo() {
   return (
     <View style={{ flex: 1 }}>
       <Screen
-        title={{ juego: 'Nuevo torneo', gente: 'Participantes', bombos: 'Bombos', equipos: 'Equipos', formato: 'Formato' }[paso]}
-        meta={`Torneo · paso ${indice + 1} de ${pasos.length}`}
+        title={
+        {
+          juego: t('Nuevo torneo', 'New tournament'),
+          gente: t('Participantes', 'Participants'),
+          bombos: t('Bombos', 'Pots'),
+          equipos: t('Equipos', 'Teams'),
+          formato: t('Formato', 'Format'),
+        }[paso]
+      }
+        meta={t(`Torneo · paso ${indice + 1} de ${pasos.length}`, `Tournament · step ${indice + 1} of ${pasos.length}`)}
         decor={
           <View style={{ position: 'absolute', right: -4, top: 8 }} pointerEvents="none">
             <Clay name="trofeo" size={104} />
@@ -329,12 +338,12 @@ export default function NuevoTorneo() {
         footer={
           <Row style={{ gap: space.sm }}>
             {indice > 0 ? (
-              <Button label="Atrás" variant="outline" style={{ flex: 0, paddingHorizontal: space.xl }} onPress={() => setPaso(pasos[indice - 1]!)} />
+              <Button label={t('Atrás', 'Back')} variant="outline" style={{ flex: 0, paddingHorizontal: space.xl }} onPress={() => setPaso(pasos[indice - 1]!)} />
             ) : null}
             <Button
               style={{ flex: 1 }}
-              label={ultimo ? 'Crear torneo' : 'Siguiente'}
-              meta={ultimo && !errorFormato ? `${conteo.total} partidos` : undefined}
+              label={ultimo ? t('Crear torneo', 'Create tournament') : t('Siguiente', 'Next')}
+              meta={ultimo && !errorFormato ? `${conteo.total} ${t('partidos', 'matches')}` : undefined}
               trailingIcon="arrowRight"
               disabled={!!errorActual && paso !== 'gente' && paso !== 'equipos'}
               onPress={siguiente}
@@ -344,29 +353,35 @@ export default function NuevoTorneo() {
       >
         {paso === 'juego' ? (
           <View style={{ marginTop: space.xl, gap: space.xl }}>
-            <Field label="Nombre" placeholder={deporte === 'futbol' ? 'Copa FIFA del viernes' : 'Torneo de ping-pong'} value={titulo} onChangeText={setTitulo} maxLength={40} />
+            <Field
+              label={t('Nombre', 'Name')}
+              placeholder={deporte === 'futbol' ? t('Copa FIFA del viernes', 'Friday FIFA Cup') : t('Torneo de ping-pong', 'Ping-pong tournament')}
+              value={titulo}
+              onChangeText={setTitulo}
+              maxLength={40}
+            />
             <View style={{ gap: space.sm }}>
-              <Label>Juego</Label>
+              <Label>{t('Juego', 'Game')}</Label>
               <Segmented
                 options={[
-                  { value: 'futbol', label: 'Fútbol / FIFA' },
-                  { value: 'otro', label: 'Otro juego' },
+                  { value: 'futbol', label: t('Fútbol / FIFA', 'Soccer / FIFA') },
+                  { value: 'otro', label: t('Otro juego', 'Other game') },
                 ]}
                 value={deporte}
                 onChange={setDeporte}
               />
               <Label style={{ fontSize: 13 }}>
                 {deporte === 'futbol'
-                  ? 'Se anotan los goles: la diferencia define la tabla.'
-                  : 'Ping-pong, pool, lo que sea: se anotan puntos o sets con las mismas reglas.'}
+                  ? t('Se anotan los goles: la diferencia define la tabla.', 'Goals are recorded: goal difference decides the table.')
+                  : t('Ping-pong, pool, lo que sea: se anotan puntos o sets con las mismas reglas.', 'Ping-pong, pool, anything: points or sets are recorded with the same rules.')}
               </Label>
             </View>
             <View style={{ gap: space.sm }}>
-              <Label>Se juega</Label>
+              <Label>{t('Se juega', 'Played')}</Label>
               <Segmented
                 options={[
-                  { value: 'individual', label: 'Individual' },
-                  { value: 'parejas', label: 'En parejas' },
+                  { value: 'individual', label: t('Individual', 'Solo') },
+                  { value: 'parejas', label: t('En parejas', 'In pairs') },
                 ]}
                 value={modalidad}
                 onChange={setModalidad}
@@ -375,10 +390,10 @@ export default function NuevoTorneo() {
             {deporte === 'futbol' ? (
               <Row style={{ justifyContent: 'space-between', gap: space.lg }}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Title style={{ fontSize: 16 }}>Cada uno con un equipo</Title>
-                  <Label>Para el FIFA: se sortean equipos por bombo.</Label>
+                  <Title style={{ fontSize: 16 }}>{t('Cada uno con un equipo', 'Each with a team')}</Title>
+                  <Label>{t('Para el FIFA: se sortean equipos por bombo.', 'For FIFA: teams are drawn by pot.')}</Label>
                 </View>
-                <Toggle value={usaEquipos} onChange={setUsaEquipos} label="Cada uno con un equipo" />
+                <Toggle value={usaEquipos} onChange={setUsaEquipos} label={t('Cada uno con un equipo', 'Each with a team')} />
               </Row>
             ) : null}
           </View>
@@ -403,16 +418,16 @@ export default function NuevoTorneo() {
             >
               <Icon name="users" size={20} color={c.ink} />
               <View style={{ flex: 1 }}>
-                <Label style={{ fontSize: 12 }}>Grupo</Label>
+                <Label style={{ fontSize: 12 }}>{t('Grupo', 'Group')}</Label>
                 <Label color={c.ink} style={{ fontSize: 16 }} numberOfLines={1}>
-                  {grupo ? grupo.name : grupos.length ? 'Sin grupo' : 'No tenés grupos'}
+                  {grupo ? grupo.name : grupos.length ? t('Sin grupo', 'No group') : t('No tenés grupos', 'You have no groups')}
                 </Label>
               </View>
-              {grupos.length ? <Label color={c.ink}>Cambiar</Label> : null}
+              {grupos.length ? <Label color={c.ink}>{t('Cambiar', 'Change')}</Label> : null}
             </Pressable>
 
             <Row style={{ marginTop: space.xl, justifyContent: 'space-between', alignItems: 'baseline' }}>
-              <Title style={{ fontSize: 20 }}>¿Quiénes juegan?</Title>
+              <Title style={{ fontSize: 20 }}>{t('¿Quiénes juegan?', 'Who’s playing?')}</Title>
               <Label style={{ fontVariant: ['tabular-nums'] }}>{activos.length}</Label>
             </Row>
 
@@ -440,7 +455,7 @@ export default function NuevoTorneo() {
                     <Label color={c.ink} style={{ fontSize: 16 }} numberOfLines={1}>
                       {p.name}
                     </Label>
-                    {p.invitado ? <Label style={{ fontSize: 12 }}>Invitado</Label> : null}
+                    {p.invitado ? <Label style={{ fontSize: 12 }}>{t('Invitado', 'Guest')}</Label> : null}
                   </View>
                   <Icon name={p.invitado ? 'close' : p.activo ? 'check' : 'plus'} size={18} color={c.ink} strokeWidth={2.4} />
                 </Pressable>
@@ -455,7 +470,7 @@ export default function NuevoTorneo() {
                   onSubmitEditing={(e) => sumarInvitado(e.nativeEvent.text)}
                   // El teclado queda abierto para cargar a varios seguidos.
                   submitBehavior="submit"
-                  placeholder="Sumar a alguien de afuera"
+                  placeholder={t('Sumar a alguien de afuera', 'Add someone from outside')}
                   placeholderTextColor={c.hint}
                   returnKeyType="done"
                   maxLength={24}
@@ -464,7 +479,7 @@ export default function NuevoTorneo() {
               </View>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Sumar invitado"
+                accessibilityLabel={t('Sumar invitado', 'Add guest')}
                 disabled={!invitado.trim()}
                 onPress={() => sumarInvitado()}
                 style={({ pressed }) => ({
@@ -484,20 +499,23 @@ export default function NuevoTorneo() {
             {modalidad === 'parejas' ? (
               <View style={{ marginTop: space.xxl }}>
                 <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-                  <Title style={{ fontSize: 20 }}>Parejas</Title>
+                  <Title style={{ fontSize: 20 }}>{t('Parejas', 'Pairs')}</Title>
                   <Row style={{ gap: space.sm }}>
                     <Button
-                      label={cantReglas ? `Reglas · ${cantReglas}` : 'Reglas'}
+                      label={cantReglas ? `${t('Reglas', 'Rules')} · ${cantReglas}` : t('Reglas', 'Rules')}
                       size="sm"
                       variant="outline"
                       style={{ alignSelf: 'auto', paddingHorizontal: space.lg }}
                       onPress={() => setHoja('reglas')}
                     />
-                    <Button label="Al azar" icon="barajar" size="sm" variant="outline" style={{ alignSelf: 'auto', paddingHorizontal: space.lg }} onPress={parejasAlAzar} />
+                    <Button label={t('Al azar', 'Random')} icon="barajar" size="sm" variant="outline" style={{ alignSelf: 'auto', paddingHorizontal: space.lg }} onPress={parejasAlAzar} />
                   </Row>
                 </Row>
                 <Label style={{ marginTop: space.xs }}>
-                  Tocá a dos para juntarlos, o armalas al azar.{cantReglas ? ' El azar respeta las reglas.' : ' Con Reglas fijás quién va o no va junto.'}
+                  {t('Tocá a dos para juntarlos, o armalas al azar.', 'Tap two to pair them, or pair at random.')}
+                  {cantReglas
+                    ? t(' El azar respeta las reglas.', ' Random respects the rules.')
+                    : t(' Con Reglas fijás quién va o no va junto.', ' With Rules you set who goes together or not.')}
                 </Label>
                 <View style={{ marginTop: space.md, gap: space.sm }}>
                   {parejasVivas.map(([a, b]) => (
@@ -507,7 +525,7 @@ export default function NuevoTorneo() {
                       </Label>
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel="Separar pareja"
+                        accessibilityLabel={t('Separar pareja', 'Split pair')}
                         onPress={() => setParejas((ps) => ps.filter(([x, y]) => !(x === a && y === b)))}
                         style={{ width: touch, height: touch, alignItems: 'center', justifyContent: 'center' }}
                       >
@@ -535,12 +553,17 @@ export default function NuevoTorneo() {
         {paso === 'bombos' ? (
           <View style={{ marginTop: space.lg }}>
             <Body color={c.muted}>
-              Separá por nivel: el bombo 1 son los más fuertes.{' '}
-              {conEquipos ? 'A cada bombo le toca un equipo de distinta calidad, así el mejor no se lleva el mejor equipo.' : ''}
-              {tipo === 'grupos' ? ' En fase de grupos, el bombo 1 son las cabezas de serie.' : ''}
+              {t('Separá por nivel: el bombo 1 son los más fuertes.', 'Split by level: pot 1 is the strongest.')}{' '}
+              {conEquipos
+                ? t(
+                    'A cada bombo le toca un equipo de distinta calidad, así el mejor no se lleva el mejor equipo.',
+                    'Each pot gets teams of a different quality, so the best player doesn’t get the best team.',
+                  )
+                : ''}
+              {tipo === 'grupos' ? t(' En fase de grupos, el bombo 1 son las cabezas de serie.', ' In the group stage, pot 1 are the seeds.') : ''}
             </Body>
             <Row style={{ marginTop: space.xl, justifyContent: 'space-between' }}>
-              <Title style={{ fontSize: 16 }}>Cantidad de bombos</Title>
+              <Title style={{ fontSize: 16 }}>{t('Cantidad de bombos', 'Number of pots')}</Title>
               <Stepper value={bombos} min={1} max={Math.min(LIMITES.maxBombos, unidades.length)} onChange={(n) => { setCantBombos(n); setBomboDe({}); setEstrellasElegidas(null); }} />
             </Row>
 
@@ -558,7 +581,7 @@ export default function NuevoTorneo() {
                         <Pressable
                           key={k}
                           accessibilityRole="button"
-                          accessibilityLabel={`${u.nombre} al bombo ${k + 1}`}
+                          accessibilityLabel={t(`${u.nombre} al bombo ${k + 1}`, `${u.nombre} to pot ${k + 1}`)}
                           accessibilityState={{ selected: k === b }}
                           onPress={() => {
                             haptic.tap();
@@ -589,7 +612,7 @@ export default function NuevoTorneo() {
             <Row style={{ marginTop: space.lg, flexWrap: 'wrap', gap: space.md }}>
               {porBombo.map((u, b) => (
                 <Label key={b} style={{ fontVariant: ['tabular-nums'] }}>
-                  Bombo {b + 1}: {u.length}
+                  {t('Bombo', 'Pot')} {b + 1}: {u.length}
                 </Label>
               ))}
             </Row>
@@ -605,8 +628,8 @@ export default function NuevoTorneo() {
           <View style={{ marginTop: space.lg, gap: space.lg }}>
             <Segmented
               options={[
-                { value: 'catalogo', label: 'Sortear por estrellas' },
-                { value: 'manual', label: 'Cargar a mano' },
+                { value: 'catalogo', label: t('Sortear por estrellas', 'Draw by stars') },
+                { value: 'manual', label: t('Cargar a mano', 'Enter by hand') },
               ]}
               value={origen}
               onChange={setOrigen}
@@ -616,20 +639,20 @@ export default function NuevoTorneo() {
               <>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Label style={{ flex: 1 }}>
-                    Datos {fc.catalogo.edicion} · {fc.catalogo.equipos.length} equipos
-                    {fc.revisado ? ` · revisado ${new Date(fc.revisado).toLocaleDateString('es-AR')}` : ''}
+                    {t('Datos', 'Data')} {fc.catalogo.edicion} · {fc.catalogo.equipos.length} {t('equipos', 'teams')}
+                    {fc.revisado ? ` · ${t('revisado', 'checked')} ${new Date(fc.revisado).toLocaleDateString(dateLocale())}` : ''}
                   </Label>
                   <Pressable accessibilityRole="button" onPress={fc.actualizar} disabled={fc.actualizando} hitSlop={8}>
                     <Label color={c.ink} style={{ textDecorationLine: 'underline' }}>
-                      {fc.actualizando ? 'Actualizando…' : 'Actualizar'}
+                      {fc.actualizando ? t('Actualizando…', 'Updating…') : t('Actualizar', 'Update')}
                     </Label>
                   </Pressable>
                 </Row>
                 <Segmented
                   options={[
-                    { value: 'clubes', label: 'Clubes' },
-                    { value: 'selecciones', label: 'Selecciones' },
-                    { value: 'todos', label: 'Todos' },
+                    { value: 'clubes', label: t('Clubes', 'Clubs') },
+                    { value: 'selecciones', label: t('Selecciones', 'National teams') },
+                    { value: 'todos', label: t('Todos', 'All') },
                   ]}
                   value={filtro}
                   onChange={setFiltro}
@@ -637,7 +660,7 @@ export default function NuevoTorneo() {
                 {filtro !== 'selecciones' ? (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Elegir ligas"
+                    accessibilityLabel={t('Elegir ligas', 'Choose leagues')}
                     onPress={() => {
                       haptic.tap();
                       setHoja('ligas');
@@ -655,13 +678,13 @@ export default function NuevoTorneo() {
                     })}
                   >
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Title style={{ fontSize: 16 }}>Ligas</Title>
+                      <Title style={{ fontSize: 16 }}>{t('Ligas', 'Leagues')}</Title>
                       <Label numberOfLines={1}>
                         {!ligasVivas
-                          ? 'Todas las ligas'
+                          ? t('Todas las ligas', 'All leagues')
                           : ligasVivas.length === 1
                             ? ligasVivas[0]
-                            : `${ligasVivas.length} ligas · ${catalogoFiltrado.length} equipos`}
+                            : t(`${ligasVivas.length} ligas · ${catalogoFiltrado.length} equipos`, `${ligasVivas.length} leagues · ${catalogoFiltrado.length} teams`)}
                       </Label>
                     </View>
                     <Icon name="chevronRight" size={18} color={c.muted} />
@@ -675,7 +698,7 @@ export default function NuevoTorneo() {
                       <Row style={{ justifyContent: 'space-between' }}>
                         <View style={{ gap: 2 }}>
                           <Title style={{ fontSize: 18 }} color={palette.tinta}>
-                            Bombo {b + 1}
+                            {t('Bombo', 'Pot')} {b + 1}
                           </Title>
                           <Label color={palette.tinta}>
                             {u.length} {u.length === 1 ? 'equipo' : 'equipos'} · {hay} disponibles
@@ -688,15 +711,15 @@ export default function NuevoTorneo() {
                           step={0.5}
                           size={38}
                           onColored
-                          labelMinus="Media estrella menos"
-                          labelPlus="Media estrella más"
+                          labelMinus={t('Media estrella menos', 'Half a star less')}
+                          labelPlus={t('Media estrella más', 'Half a star more')}
                           onChange={(n) => setEstrellasElegidas(estrellas.map((x, i) => (i === b ? n : x)))}
                         />
                       </Row>
                       <Estrellas valor={s} size={18} color={palette.tinta} />
                       {hay < u.length ? (
                         <Label color={palette.tinta} style={{ fontSize: 13 }}>
-                          No alcanzan: se completa con equipos de media estrella arriba o abajo.
+                          {t('No alcanzan: se completa con equipos de media estrella arriba o abajo.', 'Not enough: filled with teams half a star above or below.')}
                         </Label>
                       ) : null}
                     </View>
@@ -705,7 +728,9 @@ export default function NuevoTorneo() {
               </>
             ) : (
               <>
-                <Body color={c.muted}>Cargá los equipos de cada bombo. El sorteo sólo decide quién se queda con cuál.</Body>
+                <Body color={c.muted}>
+              {t('Cargá los equipos de cada bombo. El sorteo sólo decide quién se queda con cuál.', 'Enter each pot’s teams. The draw only decides who gets which.')}
+            </Body>
                 {porBombo.map((u, b) => {
                   const lista = manuales[b] ?? [];
                   const texto = buscando?.bombo === b ? buscando.texto : '';
@@ -730,7 +755,7 @@ export default function NuevoTorneo() {
                           <Label color={c.ink} style={{ flex: 1, fontSize: 16 }} numberOfLines={1}>
                             {e.nombre}
                           </Label>
-                          <Pressable accessibilityRole="button" accessibilityLabel={`Quitar ${e.nombre}`} onPress={() => quitarManual(b, e.id)} hitSlop={8}>
+                          <Pressable accessibilityRole="button" accessibilityLabel={t(`Quitar ${e.nombre}`, `Remove ${e.nombre}`)} onPress={() => quitarManual(b, e.id)} hitSlop={8}>
                             <Icon name="close" size={14} color={c.muted} strokeWidth={2.4} />
                           </Pressable>
                         </Row>
@@ -741,7 +766,7 @@ export default function NuevoTorneo() {
                             value={texto}
                             onChangeText={(t) => setBuscando({ bombo: b, texto: t })}
                             onSubmitEditing={() => agregarManual(b, texto)}
-                            placeholder="Nombre del equipo"
+                            placeholder={t('Nombre del equipo', 'Team name')}
                             placeholderTextColor={c.hint}
                             returnKeyType="done"
                             maxLength={30}
@@ -785,8 +810,8 @@ export default function NuevoTorneo() {
           <View style={{ marginTop: space.lg, gap: space.xl }}>
             <Segmented
               options={[
-                { value: 'liga', label: 'Liga' },
-                { value: 'grupos', label: 'Grupos' },
+                { value: 'liga', label: t('Liga', 'League') },
+                { value: 'grupos', label: t('Grupos', 'Groups') },
                 { value: 'playoff', label: 'Playoff' },
               ]}
               value={tipo}
@@ -794,20 +819,26 @@ export default function NuevoTorneo() {
             />
             <Body color={c.muted}>
               {tipo === 'liga'
-                ? 'Todos contra todos. Gana el que suma más puntos.'
+                ? t('Todos contra todos. Gana el que suma más puntos.', 'Round robin. Most points wins.')
                 : tipo === 'grupos'
-                  ? 'Grupos con cabezas de serie (bombo 1) y los mejores de cada grupo pasan al playoff.'
-                  : 'Eliminación directa. Si no son potencia de 2, los mejores del bombo 1 pasan directo.'}
+                  ? t(
+                      'Grupos con cabezas de serie (bombo 1) y los mejores de cada grupo pasan al playoff.',
+                      'Seeded groups (pot 1) and the best of each group go to the playoff.',
+                    )
+                  : t(
+                      'Eliminación directa. Si no son potencia de 2, los mejores del bombo 1 pasan directo.',
+                      'Knockout. If it’s not a power of 2, the best of pot 1 get a bye.',
+                    )}
             </Body>
 
             {tipo === 'grupos' ? (
               <>
                 <Row style={{ justifyContent: 'space-between' }}>
-                  <Title style={{ fontSize: 16 }}>Grupos</Title>
+                  <Title style={{ fontSize: 16 }}>{t('Grupos', 'Groups')}</Title>
                   <Stepper value={cantGrupos} min={2} max={Math.max(2, Math.min(LIMITES.maxGrupos, Math.floor(unidades.length / 2)))} onChange={setCantGrupos} />
                 </Row>
                 <Row style={{ justifyContent: 'space-between' }}>
-                  <Title style={{ fontSize: 16 }}>Clasifican por grupo</Title>
+                  <Title style={{ fontSize: 16 }}>{t('Clasifican por grupo', 'Qualify per group')}</Title>
                   <Stepper value={clasifican} min={1} max={4} onChange={setClasifican} />
                 </Row>
               </>
@@ -815,8 +846,8 @@ export default function NuevoTorneo() {
 
             {tipo !== 'playoff' ? (
               <Row style={{ justifyContent: 'space-between', gap: space.lg }}>
-                <Title style={{ fontSize: 16, flex: 1 }}>{tipo === 'liga' ? 'Ida y vuelta' : 'Grupos a ida y vuelta'}</Title>
-                <Toggle value={idaVuelta} onChange={setIdaVuelta} label="Ida y vuelta" />
+                <Title style={{ fontSize: 16, flex: 1 }}>{tipo === 'liga' ? t('Ida y vuelta', 'Home and away') : t('Grupos a ida y vuelta', 'Home-and-away groups')}</Title>
+                <Toggle value={idaVuelta} onChange={setIdaVuelta} label={t('Ida y vuelta', 'Home and away')} />
               </Row>
             ) : null}
 
@@ -824,15 +855,15 @@ export default function NuevoTorneo() {
               <>
                 <Row style={{ justifyContent: 'space-between', gap: space.lg }}>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Title style={{ fontSize: 16 }}>Playoff a ida y vuelta</Title>
-                    <Label>Primero se juegan todas las idas y después todas las vueltas.</Label>
+                    <Title style={{ fontSize: 16 }}>{t('Playoff a ida y vuelta', 'Two-legged playoff')}</Title>
+                    <Label>{t('Primero se juegan todas las idas y después todas las vueltas.', 'All first legs are played first, then all second legs.')}</Label>
                   </View>
-                  <Toggle value={playoffIdaVuelta} onChange={setPlayoffIdaVuelta} label="Playoff a ida y vuelta" />
+                  <Toggle value={playoffIdaVuelta} onChange={setPlayoffIdaVuelta} label={t('Playoff a ida y vuelta', 'Two-legged playoff')} />
                 </Row>
                 {playoffIdaVuelta ? (
                   <Row style={{ justifyContent: 'space-between', gap: space.lg }}>
-                    <Title style={{ fontSize: 16, flex: 1 }}>Final a un solo partido</Title>
-                    <Toggle value={finalUnica} onChange={setFinalUnica} label="Final a un solo partido" />
+                    <Title style={{ fontSize: 16, flex: 1 }}>{t('Final a un solo partido', 'Single-match final')}</Title>
+                    <Toggle value={finalUnica} onChange={setFinalUnica} label={t('Final a un solo partido', 'Single-match final')} />
                   </Row>
                 ) : null}
               </>
@@ -840,8 +871,12 @@ export default function NuevoTorneo() {
 
             {errorFormato ? <Notice text={errorFormato} tone="bad" /> : <TotalPartidos total={conteo.total} detalle={conteo.detalle} />}
             <Label style={{ fontSize: 13 }}>
-              Tabla: 3 puntos por ganar y 1 por empatar. Si hay igualdad, define la diferencia de gol, después el que recibió menos y,
-              si siguen iguales, un sorteo o un partido desempate. En el playoff, si el global queda igual, penales.
+              {t(
+                'Tabla: 3 puntos por ganar y 1 por empatar. Si hay igualdad, define la diferencia de gol, después el que recibió menos y, ' +
+                  'si siguen iguales, un sorteo o un partido desempate. En el playoff, si el global queda igual, penales.',
+                'Table: 3 points for a win and 1 for a draw. Ties are broken by goal difference, then fewest conceded, ' +
+                  'then a draw or a play-off match. In the playoff, if the aggregate is level, penalties.',
+              )}
             </Label>
           </View>
         ) : null}
@@ -852,22 +887,26 @@ export default function NuevoTorneo() {
       <Hoja
         visible={hoja === 'ligas'}
         onCerrar={() => setHoja(null)}
-        titulo="Ligas"
-        mensaje={filtro === 'todos' ? 'Las selecciones entran igual: esto sólo recorta los clubes.' : 'De qué ligas salen los clubes del sorteo.'}
+        titulo={t('Ligas', 'Leagues')}
+        mensaje={
+          filtro === 'todos'
+            ? t('Las selecciones entran igual: esto sólo recorta los clubes.', 'National teams are still in: this only trims clubs.')
+            : t('De qué ligas salen los clubes del sorteo.', 'Which leagues the drawn clubs come from.')
+        }
       >
         <HojaLigas ligas={ligasCatalogo} elegidas={ligasVivas} onChange={setLigas} />
-        <Button label="Listo" onPress={() => setHoja(null)} />
+        <Button label={t('Listo', 'Done')} onPress={() => setHoja(null)} />
       </Hoja>
 
       <Hoja
         visible={hoja === 'reglas'}
         onCerrar={() => setHoja(null)}
-        titulo="Reglas de parejas"
-        mensaje="El sorteo al azar las respeta."
+        titulo={t('Reglas de parejas', 'Pair rules')}
+        mensaje={t('El sorteo al azar las respeta.', 'The random draw respects them.')}
       >
         <HojaReglas personas={activos} reglas={reglasVivas} onChange={setReglas} />
         <Button
-          label="Sortear parejas"
+          label={t('Sortear parejas', 'Draw pairs')}
           icon="barajar"
           onPress={() => {
             setHoja(null);
@@ -902,9 +941,9 @@ function HojaLigas({
   return (
     <View style={{ gap: space.md }}>
       <Row style={{ gap: space.sm }}>
-        <Chip label="Todas" active={!elegidas} onPress={() => onChange(null)} />
+        <Chip label={t('Todas', 'All')} active={!elegidas} onPress={() => onChange(null)} />
         <Label style={{ flex: 1, textAlign: 'right' }}>
-          {elegidas ? `${elegidas.length} de ${ligas.length}` : `${ligas.length} ligas`}
+          {elegidas ? t(`${elegidas.length} de ${ligas.length}`, `${elegidas.length} of ${ligas.length}`) : t(`${ligas.length} ligas`, `${ligas.length} leagues`)}
         </Label>
       </Row>
       <ScrollView style={{ maxHeight: 360 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -912,7 +951,7 @@ function HojaLigas({
           <Chip key={liga} label={`${liga} · ${equipos}`} active={set.has(liga)} onPress={() => alternar(liga)} />
         ))}
       </ScrollView>
-      {!elegidas ? <Label color={c.muted}>Tocá una o más para limitar el sorteo.</Label> : null}
+      {!elegidas ? <Label color={c.muted}>{t('Tocá una o más para limitar el sorteo.', 'Tap one or more to limit the draw.')}</Label> : null}
     </View>
   );
 }
@@ -964,18 +1003,18 @@ function HojaReglas({
     onChange(tipo === 'fijas' ? { ...reglas, fijas: reglas.fijas.filter((_, j) => j !== i) } : { ...reglas, prohibidas: reglas.prohibidas.filter((_, j) => j !== i) });
 
   const ayuda: Record<TipoRegla, string> = {
-    fijas: 'Tocá a dos que tienen que ir juntos.',
-    prohibidas: 'Tocá a dos que no pueden ir juntos.',
-    cabezas: 'Marcá a los fuertes: cada pareja va a tener uno.',
+    fijas: t('Tocá a dos que tienen que ir juntos.', 'Tap two who must go together.'),
+    prohibidas: t('Tocá a dos que no pueden ir juntos.', 'Tap two who can’t go together.'),
+    cabezas: t('Marcá a los fuertes: cada pareja va a tener uno.', 'Mark the strong ones: each pair will get one.'),
   };
 
   return (
     <View style={{ gap: space.md }}>
       <Segmented
         options={[
-          { value: 'fijas' as TipoRegla, label: `Juntos${reglas.fijas.length ? ` ${reglas.fijas.length}` : ''}` },
-          { value: 'prohibidas' as TipoRegla, label: `Separados${reglas.prohibidas.length ? ` ${reglas.prohibidas.length}` : ''}` },
-          { value: 'cabezas' as TipoRegla, label: `Nivel${reglas.cabezas.length ? ` ${reglas.cabezas.length}` : ''}` },
+          { value: 'fijas' as TipoRegla, label: `${t('Juntos', 'Together')}${reglas.fijas.length ? ` ${reglas.fijas.length}` : ''}` },
+          { value: 'prohibidas' as TipoRegla, label: `${t('Separados', 'Apart')}${reglas.prohibidas.length ? ` ${reglas.prohibidas.length}` : ''}` },
+          { value: 'cabezas' as TipoRegla, label: `${t('Nivel', 'Level')}${reglas.cabezas.length ? ` ${reglas.cabezas.length}` : ''}` },
         ]}
         value={tipo}
         onChange={(t) => {
@@ -991,11 +1030,11 @@ function HojaReglas({
             <Row key={`${a}+${b}`} style={{ minHeight: 44, borderRadius: radius.field, backgroundColor: c.wash, paddingLeft: space.lg, paddingRight: 4 }}>
               <Icon name={tipo === 'fijas' ? 'check' : 'close'} size={14} color={tipo === 'fijas' ? c.ok : c.bad} strokeWidth={2.4} />
               <Label color={c.ink} style={{ flex: 1, fontSize: 15, marginLeft: space.sm }} numberOfLines={1}>
-                {nombre(a)} {tipo === 'fijas' ? 'con' : 'no con'} {nombre(b)}
+                {nombre(a)} {tipo === 'fijas' ? t('con', 'with') : t('no con', 'not with')} {nombre(b)}
               </Label>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Quitar regla"
+                accessibilityLabel={t('Quitar regla', 'Remove rule')}
                 onPress={() => quitar(i)}
                 style={{ width: touch, height: touch, alignItems: 'center', justifyContent: 'center' }}
               >

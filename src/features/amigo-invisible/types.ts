@@ -1,4 +1,5 @@
 export type EstadoSorteo = 'draft' | 'drawing' | 'drawn' | 'error';
+import { getLang, t } from '@/i18n';
 
 export type Sorteo = {
   id: string;
@@ -60,21 +61,21 @@ export function estadoMail(p: Participante): EstadoMail {
 
 /** El texto que se le muestra al anfitrión. Nunca dice "lo leyó". */
 export const ETIQUETA: Record<EstadoMail, string> = {
-  'sin-enviar': 'Sin enviar',
-  fallo: 'No salió',
-  enviado: 'Enviado',
-  'abierto-dudoso': 'Señal automática',
-  abierto: 'Señal de apertura',
-  confirmado: 'Le llegó',
+  'sin-enviar': t('Sin enviar', 'Not sent'),
+  fallo: t('No salió', 'Failed'),
+  enviado: t('Enviado', 'Sent'),
+  'abierto-dudoso': t('Señal automática', 'Automatic signal'),
+  abierto: t('Señal de apertura', 'Opened signal'),
+  confirmado: t('Le llegó', 'Received'),
 };
 
 export const EXPLICACION: Record<EstadoMail, string> = {
-  'sin-enviar': 'Todavía no se mandó.',
-  fallo: 'No se pudo entregar. Revisá la dirección y reenviá.',
-  enviado: 'Puede que ya lo haya leído: muchos programas de correo ocultan esta señal.',
-  'abierto-dudoso': 'El correo se abrió solo, probablemente una precarga del teléfono y no la persona.',
-  abierto: 'El correo se abrió. Es una señal, no una confirmación.',
-  confirmado: 'Avisó desde el correo que le llegó. Es la única confirmación de verdad.',
+  'sin-enviar': t('Todavía no se mandó.', 'Not sent yet.'),
+  fallo: t('No se pudo entregar. Revisá la dirección y reenviá.', 'It couldn’t be delivered. Check the address and resend.'),
+  enviado: t('Puede que ya lo haya leído: muchos programas de correo ocultan esta señal.', 'They may have read it already: many email apps hide this signal.'),
+  'abierto-dudoso': t('El correo se abrió solo, probablemente una precarga del teléfono y no la persona.', 'The email opened by itself, probably a phone preload rather than the person.'),
+  abierto: t('El correo se abrió. Es una señal, no una confirmación.', 'The email was opened. It’s a signal, not a confirmation.'),
+  confirmado: t('Avisó desde el correo que le llegó. Es la única confirmación de verdad.', 'They confirmed from the email that it arrived. That’s the only real confirmation.'),
 };
 
 export type Match = { de: string; para: string };
@@ -82,7 +83,10 @@ export type Match = { de: string; para: string };
 export const fechaCorta = (iso: string | null): string => {
   if (!iso) return '';
   const d = new Date(iso);
-  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(
+  const dia = String(d.getDate()).padStart(2, '0');
+  const mes = String(d.getMonth() + 1).padStart(2, '0');
+  // En inglés va mes/día, como lo lee cualquiera en EE. UU.
+  return `${getLang() === 'en' ? `${mes}/${dia}` : `${dia}/${mes}`} ${String(
     d.getHours(),
   ).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };

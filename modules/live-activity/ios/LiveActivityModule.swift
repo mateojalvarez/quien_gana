@@ -149,7 +149,11 @@ public class LiveActivityModule: Module {
             ActivityContent(state: fin, staleDate: nil),
             alertConfiguration: enPantalla
               ? nil
-              : AlertConfiguration(title: "¡Tiempo!", body: "Se terminó el reloj.", sound: .default)
+              : AlertConfiguration(
+                title: LocalizedStringResource(stringLiteral: tx("¡Tiempo!", "Time’s up!")),
+                body: LocalizedStringResource(stringLiteral: tx("Se terminó el reloj.", "The timer has finished.")),
+                sound: .default
+              )
           )
           await actividad.end(ActivityContent(state: fin, staleDate: nil), dismissalPolicy: .after(Date().addingTimeInterval(60)))
         } else {
@@ -226,14 +230,18 @@ public class LiveActivityModule: Module {
     // En 26.1 el botón de parar lo pone el sistema; en 26.0 hay que pasarlo.
     let alerta: AlarmPresentation.Alert
     if #available(iOS 26.1, *) {
-      alerta = AlarmPresentation.Alert(title: "¡Tiempo!")
+      alerta = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: tx("¡Tiempo!", "Time’s up!")))
     } else {
       alerta = AlarmPresentation.Alert(
-        title: "¡Tiempo!",
-        stopButton: AlarmButton(text: "Listo", textColor: .black, systemImageName: "stop.fill")
+        title: LocalizedStringResource(stringLiteral: tx("¡Tiempo!", "Time’s up!")),
+        stopButton: AlarmButton(
+          text: LocalizedStringResource(stringLiteral: tx("Listo", "Done")),
+          textColor: .black,
+          systemImageName: "stop.fill"
+        )
       )
     }
-    let presentacion = AlarmPresentation(alert: alerta, countdown: AlarmPresentation.Countdown(title: "Reloj"))
+    let presentacion = AlarmPresentation(alert: alerta, countdown: AlarmPresentation.Countdown(title: LocalizedStringResource(stringLiteral: tx("Reloj", "Timer"))))
     let atributos = AlarmAttributes<RelojMetadata>(presentation: presentacion, metadata: RelojMetadata(), tintColor: tinta)
     let id = UUID()
     do {

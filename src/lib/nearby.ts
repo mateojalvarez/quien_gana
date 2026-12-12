@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import Zeroconf, { useZeroconf } from 'react-native-zeroconf';
 
 import { normalizeCode } from './room';
+import { t } from '@/i18n';
 
 /**
  * Salas del pulsador en la misma red wifi (Bonjour / mDNS), como una Jam de
@@ -51,7 +52,7 @@ export function useSalasCerca(activo: boolean): { salas: SalaCerca[]; error: str
     for (const s of services) {
       const code = normalizeCode(String(s.txt?.code ?? ''));
       if (code.length !== 4) continue;
-      vistas.set(code, { code, host: String(s.txt?.host ?? 'Anfitrión'), nombre: s.name });
+      vistas.set(code, { code, host: String(s.txt?.host ?? t('Anfitrión', 'Host')), nombre: s.name });
     }
     return [...vistas.values()];
   }, [services]);
@@ -59,6 +60,6 @@ export function useSalasCerca(activo: boolean): { salas: SalaCerca[]; error: str
   // -65570: iOS sin permiso de red local. Otros errores (wifi apagado, etc.)
   // simplemente dejan la lista vacía.
   const mensaje =
-    error?.code === -65570 ? 'Sin permiso de red local: activalo en Ajustes → ¿Quién gana? → Red local.' : null;
+    error?.code === -65570 ? t('Sin permiso de red local: activalo en Ajustes → ¿Quién gana? → Red local.', 'No local network permission: turn it on in Settings → ¿Quién gana? → Local Network.') : null;
   return { salas, error: mensaje };
 }

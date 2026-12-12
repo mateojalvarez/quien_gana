@@ -3,6 +3,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { plural, t } from '@/i18n';
 import { GameMenu, HistoryTable, PlayerRow, RoundPills, StandingsList, WinnerBanner } from '@/components/game-parts';
 import { Notice } from '@/components/overlay';
 import { Avatar, Body, Button, Card, Label, Num, Row, Screen, SectionHead, Segmented, Stepper, Title, Toggle } from '@/components/ui';
@@ -130,7 +131,7 @@ export default function CalaverasPartida() {
 
   const cerrar = (
     <Button
-      label={editingNow ? `Guardar ronda ${roundNo}` : `Cerrar ronda ${roundNo}`}
+      label={editingNow ? t(`Guardar ronda ${roundNo}`, `Save round ${roundNo}`) : t(`Cerrar ronda ${roundNo}`, `Close round ${roundNo}`)}
       disabled={!complete}
       style={{ flex: 1 }}
       onPress={commit}
@@ -141,18 +142,21 @@ export default function CalaverasPartida() {
     <View style={{ gap: space.sm }}>
       <Notice
         tone="muted"
-        text={`Pidieron ${sumBids} de ${cards} · ${sumBids > cards ? 'van a pelear' : sumBids < cards ? 'sobran bazas' : 'justo'}`}
+        text={t(
+                  `Pidieron ${sumBids} de ${cards} · ${sumBids > cards ? 'van a pelear' : sumBids < cards ? 'sobran bazas' : 'justo'}`,
+                  `${sumBids} of ${cards} bid · ${sumBids > cards ? 'it’ll be a fight' : sumBids < cards ? 'tricks to spare' : 'exact'}`,
+                )}
       />
       <Row style={{ gap: space.sm }}>
-        {editingNow ? <Button label="Cancelar" variant="outline" style={{ width: 120 }} onPress={reset} /> : null}
-        <Button label="Cargar bazas" trailingIcon="arrowRight" style={{ flex: 1 }} onPress={() => setPhase('tricks')} />
+        {editingNow ? <Button label={t('Cancelar', 'Cancel')} variant="outline" style={{ width: 120 }} onPress={reset} /> : null}
+        <Button label={t('Cargar bazas', 'Enter tricks')} trailingIcon="arrowRight" style={{ flex: 1 }} onPress={() => setPhase('tricks')} />
       </Row>
     </View>
   ) : phase === 'tricks' ? (
     <View style={{ gap: space.sm }}>
-      <Notice tone={complete ? 'ok' : 'muted'} text={`${sumTricks} de ${esperadas} bazas cargadas`} />
+      <Notice tone={complete ? 'ok' : 'muted'} text={t(`${sumTricks} de ${esperadas} bazas cargadas`, `${sumTricks} of ${esperadas} tricks entered`)} />
       <Row style={{ gap: space.sm }}>
-        <Button label="Pedidos" variant="outline" icon="chevronLeft" style={{ width: 130 }} onPress={() => setPhase('bids')} />
+        <Button label={t('Pedidos', 'Bids')} variant="outline" icon="chevronLeft" style={{ width: 130 }} onPress={() => setPhase('bids')} />
         {conBonus ? (
           <Button
             label="Bonus"
@@ -168,7 +172,7 @@ export default function CalaverasPartida() {
     </View>
   ) : (
     <Row style={{ gap: space.sm }}>
-      <Button label="Bazas" variant="outline" icon="chevronLeft" style={{ width: 130 }} onPress={() => setPhase('tricks')} />
+      <Button label={t('Bazas', 'Tricks')} variant="outline" icon="chevronLeft" style={{ width: 130 }} onPress={() => setPhase('tricks')} />
       {cerrar}
     </Row>
   );
@@ -176,7 +180,10 @@ export default function CalaverasPartida() {
   return (
     <Screen
       title={game.title}
-      meta={`Calaveras y piratas · ronda ${Math.min(roundNo, game.totalRounds)} de ${game.totalRounds}`}
+      meta={t(
+        `Calaveras y piratas · ronda ${Math.min(roundNo, game.totalRounds)} de ${game.totalRounds}`,
+        `Calaveras y piratas · round ${Math.min(roundNo, game.totalRounds)} of ${game.totalRounds}`,
+      )}
       right={<GameMenu game={game} />}
       footer={footer}
     >
@@ -195,11 +202,11 @@ export default function CalaverasPartida() {
       <StandingsList
         rows={rows}
         players={game.players}
-        leaderKicker={game.finishedAt ? 'Ganó' : 'Va ganando'}
+        leaderKicker={game.finishedAt ? t('Ganó', 'Winner') : t('Va ganando', 'Leading')}
         note={(p) => {
           const n = game.rounds.length;
           const hits = game.rounds.filter((r) => acerto(r, p.id)).length;
-          return n ? `${hits} de ${n} cumplidos` : null;
+          return n ? t(`${hits} de ${n} cumplidos`, `${hits} of ${n} made`) : null;
         }}
       />
 
@@ -210,8 +217,8 @@ export default function CalaverasPartida() {
           <Segmented
             style={{ marginTop: space.lg }}
             options={[
-              { value: 'bids', label: 'Pedidos', meta: String(sumBids) },
-              { value: 'tricks', label: 'Bazas', meta: `${sumTricks}/${esperadas}` },
+              { value: 'bids', label: t('Pedidos', 'Bids'), meta: String(sumBids) },
+              { value: 'tricks', label: t('Bazas', 'Tricks'), meta: `${sumTricks}/${esperadas}` },
               ...(conBonus ? [{ value: 'bonus' as const, label: 'Bonus' }] : []),
             ]}
             value={phase}
@@ -220,25 +227,25 @@ export default function CalaverasPartida() {
 
           <SectionHead
             style={{ marginTop: space.xl }}
-            title={phase === 'bids' ? 'Pedidos' : phase === 'tricks' ? 'Bazas hechas' : 'Bonus y apuestas'}
-            meta={`${cards} ${cards === 1 ? 'carta' : 'cartas'}`}
+            title={phase === 'bids' ? t('Pedidos', 'Bids') : phase === 'tricks' ? t('Bazas hechas', 'Tricks taken') : t('Bonus y apuestas', 'Bonuses and wagers')}
+            meta={`${cards} ${plural(cards, ['carta', 'cartas'], ['card', 'cards'])}`}
           />
           <Body color={c.muted} style={{ fontSize: 13.5, marginTop: -space.sm, marginBottom: space.sm }}>
-            {editingNow ? 'Editando una ronda cerrada · ' : ''}
+            {editingNow ? t('Editando una ronda cerrada · ', 'Editing a closed round · ') : ''}
             {phase === 'bonus'
-              ? 'Los bonus sólo cuentan para quien acertó.'
+              ? t('Los bonus sólo cuentan para quien acertó.', 'Bonuses only count for whoever made their bid.')
               : repartidor
-                ? `Reparte ${repartidor.name}`
-                : 'Sin jugadores'}
+                ? t(`Reparte ${repartidor.name}`, `${repartidor.name} deals`)
+                : t('Sin jugadores', 'No players')}
           </Body>
 
           {phase === 'tricks' && extras.edicionNueva ? (
             <Row style={{ minHeight: 62, justifyContent: 'space-between', gap: space.lg }}>
               <View style={{ flex: 1, gap: 2 }}>
-                <Title style={{ fontSize: 16 }}>Salió el Kraken</Title>
-                <Label>Una baza se pierde: suman {cards - 1}</Label>
+                <Title style={{ fontSize: 16 }}>{t('Salió el Kraken', 'The Kraken came out')}</Title>
+                <Label>{t(`Una baza se pierde: suman ${cards - 1}`, `One trick is lost: they add up to ${cards - 1}`)}</Label>
               </View>
-              <Toggle value={draft.kraken} onChange={(v) => setDraft((d) => ({ ...d, kraken: v }))} label="Salió el Kraken" />
+              <Toggle value={draft.kraken} onChange={(v) => setDraft((d) => ({ ...d, kraken: v }))} label={t('Salió el Kraken', 'The Kraken came out')} />
             </Row>
           ) : null}
 
@@ -256,7 +263,7 @@ export default function CalaverasPartida() {
                           {p.name}
                         </Title>
                         <Label color={ok ? c.ok : c.bad}>
-                          {ok ? 'Acertó' : 'Falló'} · pidió {draft.bids[p.id] ?? 0}, hizo {draft.tricks[p.id] ?? 0}
+                          {ok ? t('Acertó', 'Made it') : t('Falló', 'Missed')} · {t('pidió', 'bid')} {draft.bids[p.id] ?? 0}, {t('hizo', 'took')} {draft.tricks[p.id] ?? 0}
                         </Label>
                       </View>
                       <Num style={{ fontSize: 22, fontFamily: fonts.black }} color={puntos < 0 ? c.bad : c.ink}>
@@ -275,8 +282,8 @@ export default function CalaverasPartida() {
                               onChange={(n) => setBonus(p.id, b.key, n)}
                               max={LIMITS.maxBonus}
                               size={34}
-                              labelMinus={`${b.label}: uno menos para ${p.name}`}
-                              labelPlus={`${b.label}: uno más para ${p.name}`}
+                              labelMinus={t(`${b.label}: uno menos para ${p.name}`, `${b.label}: one less for ${p.name}`)}
+                              labelPlus={t(`${b.label}: uno más para ${p.name}`, `${b.label}: one more for ${p.name}`)}
                             />
                           </Row>
                         ))
@@ -284,9 +291,9 @@ export default function CalaverasPartida() {
 
                     {extras.edicionNueva ? (
                       <View style={{ gap: space.xs, marginTop: space.xs }}>
-                        <Label style={{ fontSize: 13 }}>Apuesta del Rascal</Label>
+                        <Label style={{ fontSize: 13 }}>{t('Apuesta del Rascal', 'Rascal’s wager')}</Label>
                         <Segmented
-                          options={APUESTAS.map((n) => ({ value: n, label: n ? `${n}` : 'Nada' }))}
+                          options={APUESTAS.map((n) => ({ value: n, label: n ? `${n}` : t('Nada', 'None') }))}
                           value={draft.apuesta[p.id] ?? 0}
                           onChange={(n) => set('apuesta', p.id, n)}
                         />
@@ -305,7 +312,7 @@ export default function CalaverasPartida() {
                     name={p.name}
                     color={playerColor(i, scheme)}
                     tag={repartidor?.id === p.id ? 'reparte' : undefined}
-                    caption={phase === 'tricks' ? `Pidió ${bid} · ${firmado(preview)}` : undefined}
+                    caption={phase === 'tricks' ? `${t('Pidió', 'Bid')} ${bid} · ${firmado(preview)}` : undefined}
                     captionColor={phase === 'tricks' ? (bid === tricks ? c.ok : c.bad) : undefined}
                     right={
                       <Stepper
@@ -313,8 +320,8 @@ export default function CalaverasPartida() {
                         onChange={(n) => set(phase === 'bids' ? 'bids' : 'tricks', p.id, n)}
                         min={0}
                         max={cards}
-                        labelMinus={phase === 'bids' ? `Un pedido menos para ${p.name}` : `Una baza menos para ${p.name}`}
-                        labelPlus={phase === 'bids' ? `Un pedido más para ${p.name}` : `Una baza más para ${p.name}`}
+                        labelMinus={phase === 'bids' ? t(`Un pedido menos para ${p.name}`, `One less bid for ${p.name}`) : t(`Una baza menos para ${p.name}`, `One less trick for ${p.name}`)}
+                        labelPlus={phase === 'bids' ? t(`Un pedido más para ${p.name}`, `One more bid for ${p.name}`) : t(`Una baza más para ${p.name}`, `One more trick for ${p.name}`)}
                       />
                     }
                   />
@@ -325,7 +332,7 @@ export default function CalaverasPartida() {
 
       {game.rounds.length ? (
         <View style={{ marginTop: space.huge }}>
-          <SectionHead title="Historial" meta="mantené pulsado para editar" />
+          <SectionHead title={t('Historial', 'History')} meta={t('mantené pulsado para editar', 'press and hold to edit')} />
           <HistoryTable
             players={game.players}
             onLongPressRow={startEdit}
@@ -333,7 +340,7 @@ export default function CalaverasPartida() {
               game.players.map((p) => `${r.bids[p.id] ?? 0}/${r.tricks[p.id] ?? 0} · ${roundScore(r, p.id, ri + 1, extras)}`),
             )}
           />
-          <Label style={{ marginTop: space.sm }}>pedido / hechas · puntos de la ronda</Label>
+          <Label style={{ marginTop: space.sm }}>{t('pedido / hechas · puntos de la ronda', 'bid / taken · round points')}</Label>
         </View>
       ) : null}
     </Screen>

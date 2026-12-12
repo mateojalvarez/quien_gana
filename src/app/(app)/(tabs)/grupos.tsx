@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { plural, t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Icon } from '@/components/icons';
 import { useOverlay } from '@/components/overlay';
@@ -15,6 +16,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useGrupos } from '@/store/grupos';
 import { onPlayerColor, palette, playerColor, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
+import { columnStyle } from '@/theme/layout';
 
 const COLORES = [palette.mostaza, palette.salvia, palette.rosa, palette.tomate, palette.crema];
 
@@ -38,20 +40,23 @@ export default function Grupos() {
   async function crear() {
     if (esInvitado) {
       await overlay.notice({
-        title: 'Primero vinculá una cuenta',
-        message:
+        title: t('Primero vinculá una cuenta', 'Link an account first'),
+        message: t(
           'Como invitado, todo lo tuyo vive sólo en este teléfono y se pierde al cerrar sesión. ' +
-          'Un grupo es compartido: vinculá Apple o Google desde Perfil y volvé.',
-        okLabel: 'Ir a Perfil',
+            'Un grupo es compartido: vinculá Apple o Google desde Perfil y volvé.',
+          'As a guest, everything lives only on this device and is lost when you sign out. ' +
+            'A group is shared: link Apple or Google from Profile and come back.',
+        ),
+        okLabel: t('Ir a Perfil', 'Go to Profile'),
       });
       router.push('/perfil');
       return;
     }
     const nombre = await overlay.prompt({
-      title: 'Nuevo grupo',
-      message: 'Después vas a poder invitar por enlace o QR.',
-      placeholder: 'Los del viernes',
-      confirmLabel: 'Crear grupo',
+      title: t('Nuevo grupo', 'New group'),
+      message: t('Después vas a poder invitar por enlace o QR.', 'You’ll be able to invite by link or QR afterwards.'),
+      placeholder: t('Los del viernes', 'Friday crew'),
+      confirmLabel: t('Crear grupo', 'Create group'),
     });
     if (!nombre) return;
     setCreando(true);
@@ -61,7 +66,10 @@ export default function Grupos() {
       setActive(id);
       router.push(`/grupos/${id}`);
     } catch {
-      await overlay.notice({ title: 'No se pudo crear', message: 'Revisá la conexión y probá de nuevo.' });
+      await overlay.notice({
+        title: t('No se pudo crear', 'Couldn’t create it'),
+        message: t('Revisá la conexión y probá de nuevo.', 'Check your connection and try again.'),
+      });
     } finally {
       setCreando(false);
     }
@@ -76,15 +84,16 @@ export default function Grupos() {
           paddingTop: space.lg,
           paddingHorizontal: space.xl,
           paddingBottom: insets.bottom + TAB_BAR_SPACE,
+          ...columnStyle(),
         }}
       >
         <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Label>Tus jugadores de siempre</Label>
-            <Display>Grupos</Display>
+            <Label>{t('Tus jugadores de siempre', 'Your regular players')}</Label>
+            <Display>{t('Grupos', 'Groups')}</Display>
           </View>
           {groups.length > 0 ? (
-            <Button label="Crear" icon="plus" size="sm" loading={creando} onPress={crear} />
+            <Button label={t('Crear', 'Create')} icon="plus" size="sm" loading={creando} onPress={crear} />
           ) : null}
         </Row>
 
@@ -92,9 +101,12 @@ export default function Grupos() {
           <View style={{ marginTop: space.huge, alignItems: 'center', gap: space.lg }}>
             <Clay name="composicion" size={200} />
             <Body color={c.muted} style={{ textAlign: 'center' }}>
-              Un grupo guarda a los que juegan siempre.{'\n'}Al elegirlo, aparecen cargados en cada juego.
+              {t(
+                'Un grupo guarda a los que juegan siempre.\nAl elegirlo, aparecen cargados en cada juego.',
+                'A group keeps the people you always play with.\nPick it and they’re loaded into every game.',
+              )}
             </Body>
-            <Button label="Crear grupo" icon="plus" loading={creando} onPress={crear} style={{ marginTop: space.sm }} />
+            <Button label={t('Crear grupo', 'Create group')} icon="plus" loading={creando} onPress={crear} style={{ marginTop: space.sm }} />
           </View>
         ) : (
           <View style={{ marginTop: space.xl, gap: space.lg }}>
@@ -123,11 +135,11 @@ export default function Grupos() {
                     <Title style={{ fontSize: 22, flexShrink: 1 }} color={onPlayerColor} numberOfLines={1}>
                       {g.name}
                     </Title>
-                    {activo ? <Tag label="Activo" /> : null}
+                    {activo ? <Tag label={t('Activo', 'Active')} /> : null}
                   </Row>
                   <Label color={onPlayerColor} style={{ marginTop: 2 }}>
-                    {total} {total === 1 ? 'integrante' : 'integrantes'}
-                    {sinCuenta > 0 ? ` · ${sinCuenta} sin cuenta` : ''}
+                    {total} {plural(total, ['integrante', 'integrantes'], ['member', 'members'])}
+                    {sinCuenta > 0 ? t(` · ${sinCuenta} sin cuenta`, ` · ${sinCuenta} without an account`) : ''}
                   </Label>
                   <Row style={{ marginTop: space.md, justifyContent: 'space-between' }}>
                     <Row>

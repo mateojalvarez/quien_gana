@@ -3,6 +3,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { GameMenu, HistoryTable, StandingsList, WinnerBanner } from '@/components/game-parts';
 import { Icon } from '@/components/icons';
 import { Avatar, Body, Button, Card, Chip, Label, Num, Row, Screen, SectionHead, Stepper, Title } from '@/components/ui';
@@ -105,20 +106,20 @@ export default function BurakoPartida() {
   }
 
   const champion = game.finishedAt ? rows[0] : null;
-  const modoTxt = game.modo === 'parejas' ? 'en parejas' : `${game.players.length} jugadores`;
+  const modoTxt = game.modo === 'parejas' ? t('en parejas', 'in pairs') : `${game.players.length} ${t('jugadores', 'players')}`;
 
   return (
     <Screen
       title={game.title}
-      meta={`Burako · ${modoTxt} · a ${game.target}`}
+      meta={`Burako · ${modoTxt} · ${t('a', 'to')} ${game.target}`}
       right={<GameMenu game={game} />}
       keyboardToolbar
       footer={
         showEditor ? (
           <Row style={{ gap: space.sm }}>
-            {editingNow ? <Button label="Cancelar" variant="outline" style={{ width: 120 }} onPress={reset} /> : null}
+            {editingNow ? <Button label={t('Cancelar', 'Cancel')} variant="outline" style={{ width: 120 }} onPress={reset} /> : null}
             <Button
-              label={editingNow ? `Guardar ronda ${roundNo}` : `Anotar ronda ${roundNo}`}
+              label={editingNow ? t(`Guardar ronda ${roundNo}`, `Save round ${roundNo}`) : t(`Anotar ronda ${roundNo}`, `Score round ${roundNo}`)}
               trailingIcon={editingNow ? undefined : 'arrowRight'}
               disabled={!hayAlgo}
               style={{ flex: 1 }}
@@ -143,13 +144,13 @@ export default function BurakoPartida() {
       <StandingsList
         rows={rows}
         players={game.players}
-        leaderKicker={game.finishedAt ? 'Ganó' : 'Va ganando'}
-        note={(_, total) => (game.finishedAt ? null : `faltan ${Math.max(0, game.target - total)}`)}
+        leaderKicker={game.finishedAt ? t('Ganó', 'Winner') : t('Va ganando', 'Leading')}
+        note={(_, total) => (game.finishedAt ? null : t(`faltan ${Math.max(0, game.target - total)}`, `${Math.max(0, game.target - total)} to go`))}
       />
 
       {showEditor ? (
         <View style={{ marginTop: space.huge }}>
-          <SectionHead title={`Ronda ${roundNo}`} meta={editingNow ? 'editando' : 'vacío = 0'} />
+          <SectionHead title={t(`Ronda ${roundNo}`, `Round ${roundNo}`)} meta={editingNow ? t('editando', 'editing') : t('vacío = 0', 'empty = 0')} />
           <View style={{ gap: space.md }}>
             {game.players.map((p, i) => (
               <TarjetaLado
@@ -167,20 +168,23 @@ export default function BurakoPartida() {
             ))}
           </View>
           <Body color={c.muted} style={{ fontSize: 13.5, lineHeight: 19, marginTop: space.sm }}>
-            Pura 200 · impura 100 · cortar 100 · sin muerto −100. Las fichas van con su signo.
+            {t(
+            'Pura 200 · impura 100 · cortar 100 · sin muerto −100. Las fichas van con su signo.',
+            'Clean 200 · dirty 100 · going out 100 · no dead pile −100. Tiles keep their sign.',
+          )}
           </Body>
         </View>
       ) : null}
 
       {game.rounds.length ? (
         <View style={{ marginTop: space.huge }}>
-          <SectionHead title="Historial" meta="mantené pulsado para editar" />
+          <SectionHead title={t('Historial', 'History')} meta={t('mantené pulsado para editar', 'press and hold to edit')} />
           <HistoryTable
             players={game.players}
             onLongPressRow={startEdit}
             rows={game.rounds.map((r) => game.players.map((p) => firmado(puntosRonda(r, p.id))))}
           />
-          <Label style={{ marginTop: space.sm }}>puntos de cada ronda</Label>
+          <Label style={{ marginTop: space.sm }}>{t('puntos de cada ronda', 'points per round')}</Label>
         </View>
       ) : null}
     </Screen>
@@ -219,12 +223,12 @@ function TarjetaLado({
           <Title style={{ fontSize: 17 }} numberOfLines={1}>
             {nombre}
           </Title>
-          {integrantes?.length ? <Label numberOfLines={1}>Pareja</Label> : null}
+          {integrantes?.length ? <Label numberOfLines={1}>{t('Pareja', 'Pair')}</Label> : null}
         </View>
         <Num
           style={{ fontSize: 24, fontFamily: fonts.black }}
           color={subtotal < 0 ? c.bad : subtotal > 0 ? c.ok : c.muted}
-          accessibilityLabel={`Subtotal de ${nombre}: ${subtotal}`}
+          accessibilityLabel={t(`Subtotal de ${nombre}: ${subtotal}`, `${nombre}’s subtotal: ${subtotal}`)}
         >
           {firmado(subtotal)}
         </Num>
@@ -232,34 +236,34 @@ function TarjetaLado({
 
       <Row style={{ gap: space.md }}>
         <View style={{ flex: 1, gap: space.xs }}>
-          <Label style={{ fontSize: 13 }}>Puras · 200</Label>
+          <Label style={{ fontSize: 13 }}>{t('Puras · 200', 'Clean · 200')}</Label>
           <Stepper
             value={lado.puras}
             onChange={(n) => onLado({ puras: n })}
             max={LIMITS.maxCanastas}
             size={38}
-            labelMinus={`Una canasta pura menos para ${nombre}`}
-            labelPlus={`Una canasta pura más para ${nombre}`}
+            labelMinus={t(`Una canasta pura menos para ${nombre}`, `One less clean canasta for ${nombre}`)}
+            labelPlus={t(`Una canasta pura más para ${nombre}`, `One more clean canasta for ${nombre}`)}
           />
         </View>
         <View style={{ flex: 1, gap: space.xs }}>
-          <Label style={{ fontSize: 13 }}>Impuras · 100</Label>
+          <Label style={{ fontSize: 13 }}>{t('Impuras · 100', 'Dirty · 100')}</Label>
           <Stepper
             value={lado.impuras}
             onChange={(n) => onLado({ impuras: n })}
             max={LIMITS.maxCanastas}
             size={38}
-            labelMinus={`Una canasta impura menos para ${nombre}`}
-            labelPlus={`Una canasta impura más para ${nombre}`}
+            labelMinus={t(`Una canasta impura menos para ${nombre}`, `One less dirty canasta for ${nombre}`)}
+            labelPlus={t(`Una canasta impura más para ${nombre}`, `One more dirty canasta for ${nombre}`)}
           />
         </View>
       </Row>
 
       <Row style={{ gap: space.sm }}>
-        <Label style={{ flex: 1, fontSize: 13 }}>Fichas</Label>
+        <Label style={{ flex: 1, fontSize: 13 }}>{t('Fichas', 'Tiles')}</Label>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Fichas en ${negativo ? 'positivo' : 'negativo'} para ${nombre}`}
+          accessibilityLabel={t(`Fichas en ${negativo ? 'positivo' : 'negativo'} para ${nombre}`, `Make ${nombre}’s tiles ${negativo ? 'positive' : 'negative'}`)}
           hitSlop={6}
           onPress={() => {
             haptic.tap();
@@ -298,7 +302,7 @@ function TarjetaLado({
             keyboardType="number-pad"
             placeholder="0"
             placeholderTextColor={c.hint}
-            accessibilityLabel={`Puntos de fichas de ${nombre}`}
+            accessibilityLabel={t(`Puntos de fichas de ${nombre}`, `${nombre}’s tile points`)}
             style={{
               fontFamily: fonts.black,
               fontSize: 21,
@@ -311,9 +315,9 @@ function TarjetaLado({
       </Row>
 
       <Row style={{ gap: space.sm, flexWrap: 'wrap' }}>
-        <Chip label={corto ? 'Cortó · +100' : 'Cortó'} active={corto} onPress={onCorto} />
+        <Chip label={corto ? t('Cortó · +100', 'Went out · +100') : t('Cortó', 'Went out')} active={corto} onPress={onCorto} />
         <Chip
-          label={lado.sinMuerto ? 'Sin muerto · −100' : 'No tomó el muerto'}
+          label={lado.sinMuerto ? t('Sin muerto · −100', 'No dead pile · −100') : t('No tomó el muerto', 'Didn’t take the dead pile')}
           active={lado.sinMuerto}
           onPress={() => onLado({ sinMuerto: !lado.sinMuerto })}
         />

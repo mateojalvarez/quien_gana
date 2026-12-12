@@ -3,6 +3,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { plural, t } from '@/i18n';
 import { GameMenu, HistoryTable, PlayerRow, StandingsList, WinnerBanner } from '@/components/game-parts';
 import { Icon } from '@/components/icons';
 import { Button, Label, Row, Screen, SectionHead } from '@/components/ui';
@@ -50,12 +51,12 @@ export default function AnotadorGame() {
   return (
     <Screen
       title={game.title}
-      meta={`Anotador · ${game.rounds.length} ${game.rounds.length === 1 ? 'ronda' : 'rondas'}${game.target ? ` · a ${game.target}` : ''} · ${game.lowestWins ? 'menos gana' : 'más gana'}`}
+      meta={`${t('Anotador', 'Scorekeeper')} · ${game.rounds.length} ${plural(game.rounds.length, ['ronda', 'rondas'], ['round', 'rounds'])}${game.target ? ` · ${t('a', 'to')} ${game.target}` : ''} · ${game.lowestWins ? t('menos gana', 'lowest wins') : t('más gana', 'highest wins')}`}
       right={<GameMenu game={game} />}
       keyboardToolbar
       footer={
         game.finishedAt ? null : (
-          <Button label={`Anotar ronda ${roundNo}`} trailingIcon="arrowRight" disabled={!hasInput} onPress={commit} />
+          <Button label={t(`Anotar ronda ${roundNo}`, `Score round ${roundNo}`)} trailingIcon="arrowRight" disabled={!hasInput} onPress={commit} />
         )
       }
     >
@@ -74,13 +75,13 @@ export default function AnotadorGame() {
       <StandingsList
         rows={rows}
         players={game.players}
-        leaderKicker={game.finishedAt ? 'Ganó' : 'Va ganando'}
-        note={(_, total) => (game.target && !game.finishedAt ? `faltan ${Math.max(0, game.target - total)}` : null)}
+        leaderKicker={game.finishedAt ? t('Ganó', 'Winner') : t('Va ganando', 'Leading')}
+        note={(_, total) => (game.target && !game.finishedAt ? t(`faltan ${Math.max(0, game.target - total)}`, `${Math.max(0, game.target - total)} to go`) : null)}
       />
 
       {!game.finishedAt ? (
         <View style={{ marginTop: space.huge }}>
-          <SectionHead title={`Ronda ${roundNo}`} meta="vacío = 0" />
+          <SectionHead title={t(`Ronda ${roundNo}`, `Round ${roundNo}`)} meta={t('vacío = 0', 'empty = 0')} />
           {game.players.map((p, i) => {
             const v = draft[p.id] ?? '';
             const negative = v.startsWith('-');
@@ -93,7 +94,7 @@ export default function AnotadorGame() {
                   <Row style={{ gap: space.sm }}>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={`Puntos en ${negative ? 'positivo' : 'negativo'} para ${p.name}`}
+                      accessibilityLabel={t(`Puntos en ${negative ? 'positivo' : 'negativo'} para ${p.name}`, `Make ${p.name}’s points ${negative ? 'positive' : 'negative'}`)}
                       hitSlop={6}
                       onPress={() => {
                         haptic.tap();
@@ -132,7 +133,7 @@ export default function AnotadorGame() {
                         keyboardType="number-pad"
                         placeholder="0"
                         placeholderTextColor={c.hint}
-                        accessibilityLabel={`Puntos de ${p.name} en la ronda ${roundNo}`}
+                        accessibilityLabel={t(`Puntos de ${p.name} en la ronda ${roundNo}`, `${p.name}’s points in round ${roundNo}`)}
                         style={{
                           fontFamily: fonts.black,
                           fontSize: 22,
@@ -152,12 +153,12 @@ export default function AnotadorGame() {
 
       {game.rounds.length ? (
         <View style={{ marginTop: space.huge }}>
-          <SectionHead title="Historial" meta={`${game.rounds.length} ${game.rounds.length === 1 ? 'ronda' : 'rondas'}`} />
+          <SectionHead title={t('Historial', 'History')} meta={`${game.rounds.length} ${plural(game.rounds.length, ['ronda', 'rondas'], ['round', 'rounds'])}`} />
           <HistoryTable
             players={game.players}
             rows={game.rounds.map((r) => game.players.map((p) => (r[p.id] > 0 ? `+${r[p.id]}` : (r[p.id] ?? 0))))}
           />
-          <Label style={{ marginTop: space.sm }}>puntos cargados por ronda</Label>
+          <Label style={{ marginTop: space.sm }}>{t('puntos cargados por ronda', 'points entered per round')}</Label>
         </View>
       ) : null}
     </Screen>

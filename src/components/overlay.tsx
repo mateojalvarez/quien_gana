@@ -11,11 +11,13 @@ import {
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { border, fonts, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 import { Icon, type IconName } from './icons';
 import { Body, Button, Display, Field, Label } from './ui';
+import { useSheetFrame } from '@/theme/layout';
 
 /**
  * Diálogos y menús propios de la app: una capa absoluta arriba del navegador,
@@ -158,6 +160,7 @@ function SheetLayer({
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const { frame, bottomPad } = useSheetFrame(insets.bottom, radius.cardLg, space.xl);
   const [anim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -191,7 +194,7 @@ function SheetLayer({
       <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: c.scrim, opacity: anim }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Cerrar"
+          accessibilityLabel={t('Cerrar', 'Close')}
           style={{ flex: 1 }}
           onPress={() => dismiss(false)}
         />
@@ -206,8 +209,9 @@ function SheetLayer({
           borderTopRightRadius: radius.cardLg,
           paddingTop: space.xl,
           paddingHorizontal: space.xl,
-          paddingBottom: insets.bottom + space.xl,
+          paddingBottom: bottomPad + space.xl,
           gap: space.lg,
+          ...frame,
         }}
       >
         <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: c.line }} />
@@ -251,22 +255,22 @@ function SheetLayer({
                 </Text>
               </Pressable>
             ))}
-            <Button label={sheet.opts.cancelLabel ?? 'Cancelar'} variant="ghost" onPress={() => dismiss(false)} />
+            <Button label={sheet.opts.cancelLabel ?? t('Cancelar', 'Cancel')} variant="ghost" onPress={() => dismiss(false)} />
           </View>
         ) : sheet.kind === 'confirm' ? (
           <View style={{ gap: space.sm }}>
             <Button
-              label={sheet.opts.confirmLabel ?? 'Confirmar'}
+              label={sheet.opts.confirmLabel ?? t('Confirmar', 'Confirm')}
               variant={sheet.opts.destructive ? 'color' : 'primary'}
               color={sheet.opts.destructive ? c.bad : undefined}
               onPress={() => dismiss(true)}
             />
-            <Button label={sheet.opts.cancelLabel ?? 'Cancelar'} variant="outline" onPress={() => dismiss(false)} />
+            <Button label={sheet.opts.cancelLabel ?? t('Cancelar', 'Cancel')} variant="outline" onPress={() => dismiss(false)} />
           </View>
         ) : sheet.kind === 'prompt' ? (
           <PromptBody opts={sheet.opts} onType={onType} onConfirm={() => dismiss(true)} onCancel={() => dismiss(false)} />
         ) : (
-          <Button label={sheet.opts.okLabel ?? 'Entendido'} onPress={() => dismiss(true)} />
+          <Button label={sheet.opts.okLabel ?? t('Entendido', 'Got it')} onPress={() => dismiss(true)} />
         )}
       </Animated.View>
       </KeyboardAvoidingView>
@@ -302,8 +306,8 @@ function PromptBody({
         returnKeyType="done"
         onSubmitEditing={() => valor.trim() && onConfirm()}
       />
-      <Button label={opts.confirmLabel ?? 'Guardar'} disabled={!valor.trim()} onPress={onConfirm} />
-      <Button label={opts.cancelLabel ?? 'Cancelar'} variant="ghost" onPress={onCancel} />
+      <Button label={opts.confirmLabel ?? t('Guardar', 'Save')} disabled={!valor.trim()} onPress={onConfirm} />
+      <Button label={opts.cancelLabel ?? t('Cancelar', 'Cancel')} variant="ghost" onPress={onCancel} />
     </View>
   );
 }

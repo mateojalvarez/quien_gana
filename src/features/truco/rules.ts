@@ -1,5 +1,6 @@
 // Truco. Los números viven acá y en ningún otro lado.
 
+import { t } from '../../i18n/core.ts';
 import type { TrucoGame, TrucoMove } from '@/features/types';
 
 export const TARGETS = [15, 30] as const;
@@ -20,7 +21,7 @@ export const porVuelta = RULES.perGroup * RULES.groupsPerRow;
 export const DEFAULTS = {
   target: 30 as TrucoTarget,
   matches: true,
-  teams: ['Nosotros', 'Ellos'],
+  teams: [t('Nosotros', 'Us'), t('Ellos', 'Them')],
 };
 
 /** El tanteador de cada equipo, derivado de los toques. Nunca baja de cero. */
@@ -70,12 +71,12 @@ export function matchRows(score: number, target: TrucoTarget): { malas: number[]
 export function lastMoveLabel(game: TrucoGame): string | null {
   const m = game.moves[game.moves.length - 1];
   if (!m) return null;
-  const equipo = game.players[m.team]?.name ?? (m.team === 0 ? 'Nosotros' : 'Ellos');
-  return `${m.delta > 0 ? '+1' : '−1'} a ${equipo}`;
+  const equipo = game.players[m.team]?.name ?? (m.team === 0 ? t('Nosotros', 'Us') : t('Ellos', 'Them'));
+  return `${m.delta > 0 ? '+1' : '−1'} ${t('a', 'to')} ${equipo}`;
 }
 
 /** Resumen corto para la lista de partidas: "a 30 · 18 a 11". */
 export function summary(game: TrucoGame): string {
   const [a, b] = scores(game);
-  return `a ${game.target} · ${a} a ${b}`;
+  return t(`a ${game.target} · ${a} a ${b}`, `to ${game.target} · ${a}–${b}`);
 }

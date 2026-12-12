@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { plural, t } from '@/i18n';
 import { Clay } from '@/components/clay';
 import { Dado } from '@/components/dado';
 import { GameMenu } from '@/components/game-parts';
@@ -26,6 +27,7 @@ import { haptic } from '@/lib/haptics';
 import { useGames } from '@/store/games';
 import { border, fonts, onPlayerColor, palette, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
+import { columnStyle } from '@/theme/layout';
 
 export default function GeneralaPartida() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -44,7 +46,7 @@ export default function GeneralaPartida() {
   if (!juego || juego.kind !== 'generala') {
     return (
       <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.huge, paddingHorizontal: space.xl }}>
-        <Body color={c.muted}>Esta partida ya no está.</Body>
+        <Body color={c.muted}>{t('Esta partida ya no está.', 'This game no longer exists.')}</Body>
       </View>
     );
   }
@@ -80,9 +82,9 @@ export default function GeneralaPartida() {
     if (cruzada) {
       const nombre = CATEGORIAS.find((x) => x.id === cat)!.name;
       const ok = await overlay.confirm({
-        title: `¿Tachar ${nombre}?`,
-        message: 'Queda en cero y no se puede volver a usar en toda la partida.',
-        confirmLabel: 'Tachar',
+        title: t(`¿Tachar ${nombre}?`, `Cross out ${nombre}?`),
+        message: t('Queda en cero y no se puede volver a usar en toda la partida.', 'It stays at zero and can’t be used again this game.'),
+        confirmLabel: t('Tachar', 'Cross out'),
         destructive: true,
       });
       if (!ok) return;
@@ -94,9 +96,9 @@ export default function GeneralaPartida() {
 
     if (gana) {
       await overlay.notice({
-        title: '¡Generala servida!',
-        message: `${jugador.name} la sacó en el primer tiro y gana la partida.`,
-        okLabel: 'Ver la planilla',
+        title: t('¡Generala servida!', 'Generala on the first roll!'),
+        message: t(`${jugador.name} la sacó en el primer tiro y gana la partida.`, `${jugador.name} got it on the first roll and wins the game.`),
+        okLabel: t('Ver la planilla', 'See the scoresheet'),
       });
       router.push(`/generala/${game.id}/planilla`);
     }
@@ -108,7 +110,11 @@ export default function GeneralaPartida() {
       value: cat,
     }));
     if (opciones.length === 0) return;
-    const cat = await overlay.pick<Categoria>('¿Cuál tachás?', opciones, 'Queda en cero para el resto de la partida.');
+    const cat = await overlay.pick<Categoria>(
+      t('¿Cuál tachás?', 'Which one do you cross out?'),
+      opciones,
+      t('Queda en cero para el resto de la partida.', 'It stays at zero for the rest of the game.'),
+    );
     if (cat) usar(cat, true);
   }
 
@@ -118,18 +124,18 @@ export default function GeneralaPartida() {
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.sm }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + 100 }}
+        contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + 100, ...columnStyle() }}
       >
         <Row style={{ justifyContent: 'space-between' }}>
           <IconButton
             name="chevronLeft"
-            label="Volver"
+            label={t('Volver', 'Back')}
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           />
           <Row style={{ gap: space.sm }}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Ver la planilla"
+              accessibilityLabel={t('Ver la planilla', 'See the scoresheet')}
               onPress={() => router.push(`/generala/${game.id}/planilla`)}
               style={({ pressed }) => ({
                 height: 44,
@@ -142,7 +148,7 @@ export default function GeneralaPartida() {
               })}
             >
               <Label color={c.ink} style={{ fontSize: 15 }}>
-                Planilla
+                {t('Planilla', 'Scoresheet')}
               </Label>
             </Pressable>
             <GameMenu game={game} />
@@ -151,10 +157,10 @@ export default function GeneralaPartida() {
 
         <View style={{ marginTop: space.md, gap: 2 }}>
           <Label style={{ fontVariant: ['tabular-nums'] }}>
-            Generala · ronda {ronda} de {rondas}
+            Generala · {t('ronda', 'round')} {ronda} {t('de', 'of')} {rondas}
           </Label>
           <Display style={{ fontSize: 32, lineHeight: 38 }} numberOfLines={1}>
-            {terminada ? 'Partida terminada' : `Turno de ${jugador.name}`}
+            {terminada ? t('Partida terminada', 'Game over') : t(`Turno de ${jugador.name}`, `${jugador.name}’s turn`)}
           </Display>
         </View>
 
@@ -190,11 +196,11 @@ export default function GeneralaPartida() {
           <View style={{ marginTop: space.huge, alignItems: 'center', gap: space.md }}>
             <Clay name="trofeo" size={120} />
             <Display style={{ fontSize: 26, lineHeight: 32, textAlign: 'center' }}>
-              Ganó {posiciones(game.players, game.sheets as Record<string, Planilla>)[0]?.name}
+              {t('Ganó', 'Winner:')} {posiciones(game.players, game.sheets as Record<string, Planilla>)[0]?.name}
             </Display>
-            {game.servedWinner ? <Body color={c.muted}>Con generala servida.</Body> : null}
+            {game.servedWinner ? <Body color={c.muted}>{t('Con generala servida.', 'With a first-roll generala.')}</Body> : null}
             <Button
-              label="Ver la planilla"
+              label={t('Ver la planilla', 'See the scoresheet')}
               style={{ marginTop: space.sm }}
               onPress={() => router.push(`/generala/${game.id}/planilla`)}
             />
@@ -213,8 +219,11 @@ export default function GeneralaPartida() {
                     borde={c.lineStrong}
                     label={
                       tirados
-                        ? `Dado ${dados[i]}, ${fijos[i] ? 'fijo' : 'libre'}. Tocá para ${fijos[i] ? 'soltarlo' : 'fijarlo'}`
-                        : 'Todavía no tiraste'
+                        ? t(
+                        `Dado ${dados[i]}, ${fijos[i] ? 'fijo' : 'libre'}. Tocá para ${fijos[i] ? 'soltarlo' : 'fijarlo'}`,
+                        `Die ${dados[i]}, ${fijos[i] ? 'held' : 'free'}. Tap to ${fijos[i] ? 'release' : 'hold'} it`,
+                      )
+                        : t('Todavía no tiraste', 'You haven’t rolled yet')
                     }
                     onPress={
                       tirados && quedan > 0
@@ -225,7 +234,7 @@ export default function GeneralaPartida() {
                         : undefined
                     }
                   />
-                  <Label style={{ fontSize: 11, height: 14 }}>{fijos[i] ? 'fijo' : ''}</Label>
+                  <Label style={{ fontSize: 11, height: 14 }}>{fijos[i] ? t('fijo', 'held') : ''}</Label>
                 </View>
               ))}
             </Row>
@@ -249,8 +258,11 @@ export default function GeneralaPartida() {
               </Row>
               <Label style={{ flex: 1, fontVariant: ['tabular-nums'] }}>
                 {tiro === 0
-                  ? 'Tirá los cinco dados'
-                  : `Tiro ${tiro} de ${RULES.tiros}${quedan > 0 ? ' · tocá un dado para fijarlo' : ' · último'}`}
+                  ? t('Tirá los cinco dados', 'Roll all five dice')
+                  : t(
+                  `Tiro ${tiro} de ${RULES.tiros}${quedan > 0 ? ' · tocá un dado para fijarlo' : ' · último'}`,
+                  `Roll ${tiro} of ${RULES.tiros}${quedan > 0 ? ' · tap a die to hold it' : ' · last one'}`,
+                )}
               </Label>
             </Row>
 
@@ -258,8 +270,8 @@ export default function GeneralaPartida() {
             {tirados ? (
               <>
                 <Row style={{ marginTop: space.xxl, justifyContent: 'space-between', alignItems: 'baseline' }}>
-                  <Title style={{ fontSize: 20 }}>Anotar</Title>
-                  <Label>según estos dados</Label>
+                  <Title style={{ fontSize: 20 }}>{t('Anotar', 'Score')}</Title>
+                  <Label>{t('según estos dados', 'with these dice')}</Label>
                 </Row>
 
                 <View style={{ marginTop: space.md, gap: space.sm }}>
@@ -267,7 +279,7 @@ export default function GeneralaPartida() {
                     <Pressable
                       key={s.cat}
                       accessibilityRole="button"
-                      accessibilityLabel={`Anotar ${s.name}, ${s.puntos} puntos`}
+                      accessibilityLabel={t(`Anotar ${s.name}, ${s.puntos} puntos`, `Score ${s.name}, ${s.puntos} points`)}
                       onPress={() => usar(s.cat, false)}
                       style={({ pressed }) => ({
                         minHeight: 60,
@@ -291,7 +303,7 @@ export default function GeneralaPartida() {
                           {s.mejor ? (
                             <View style={{ height: 22, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: palette.tinta, justifyContent: 'center' }}>
                               <Label color={palette.marfil} style={{ fontSize: 11 }}>
-                                Mejor
+                                {t('Mejor', 'Best')}
                               </Label>
                             </View>
                           ) : null}
@@ -308,13 +320,16 @@ export default function GeneralaPartida() {
 
                   {sugeridas.length === 0 ? (
                     <Body color={c.muted}>
-                      Con estos dados no suma ninguna categoría libre. Podés volver a tirar o tachar una.
+                      {t(
+                'Con estos dados no suma ninguna categoría libre. Podés volver a tirar o tachar una.',
+                'These dice don’t score in any open category. You can roll again or cross one out.',
+              )}
                     </Body>
                   ) : null}
 
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Tachar una categoría"
+                    accessibilityLabel={t('Tachar una categoría', 'Cross out a category')}
                     onPress={tachar}
                     style={({ pressed }) => ({
                       minHeight: 52,
@@ -328,7 +343,7 @@ export default function GeneralaPartida() {
                     })}
                   >
                     <Label color={c.ink} style={{ fontSize: 16 }}>
-                      Tachar una categoría
+                      {t('Tachar una categoría', 'Cross out a category')}
                     </Label>
                   </Pressable>
                 </View>
@@ -341,8 +356,8 @@ export default function GeneralaPartida() {
       {!terminada ? (
         <View style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.lg }}>
           <Button
-            label={tiro === 0 ? 'Tirar los dados' : `Tirar ${aTirar} ${aTirar === 1 ? 'dado' : 'dados'}`}
-            meta={tiro === 0 ? undefined : quedan > 0 ? `queda${quedan === 1 ? '' : 'n'} ${quedan}` : 'sin tiros'}
+            label={tiro === 0 ? t('Tirar los dados', 'Roll the dice') : `${t('Tirar', 'Roll')} ${aTirar} ${plural(aTirar, ['dado', 'dados'], ['die', 'dice'])}`}
+            meta={tiro === 0 ? undefined : quedan > 0 ? t(`queda${quedan === 1 ? '' : 'n'} ${quedan}`, `${quedan} left`) : t('sin tiros', 'no rolls left')}
             disabled={quedan <= 0 || (tirados && aTirar === 0)}
             onPress={lanzar}
           />
