@@ -1,7 +1,9 @@
 {
-  "CFBundleDisplayName": "¿Quién gana?",
-  "NSCameraUsageDescription": "Para escanear el QR de una sala del Pulsador o de un torneo.",
-  "NSPhotoLibraryUsageDescription": "Para elegir tu foto de perfil.",
-  "NSLocalNetworkUsageDescription": "Para encontrar salas del Pulsador en tu misma red wifi.",
-  "NSAlarmKitUsageDescription": "Para que el reloj suene y vibre fuerte al terminar, aunque el teléfono esté bloqueado o en silencio."
+  "ios": {
+    "CFBundleDisplayName": "¿Quién gana?",
+    "NSCameraUsageDescription": "Para escanear el QR de una sala del Pulsador o de un torneo.",
+    "NSPhotoLibraryUsageDescription": "Para elegir tu foto de perfil.",
+    "NSLocalNetworkUsageDescription": "Para encontrar salas del Pulsador en tu misma red wifi.",
+    "NSAlarmKitUsageDescription": "Para que el reloj suene y vibre fuerte al terminar, aunque el teléfono esté bloqueado o en silencio."
+  }
 }

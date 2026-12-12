@@ -1,7 +1,9 @@
 {
-  "CFBundleDisplayName": "¿Quién gana?",
-  "NSCameraUsageDescription": "To scan the QR code of a Buzzer room or a tournament, and to take your profile photo.",
-  "NSPhotoLibraryUsageDescription": "To choose your profile photo.",
-  "NSLocalNetworkUsageDescription": "To find Buzzer rooms on your Wi-Fi network.",
-  "NSAlarmKitUsageDescription": "So the timer rings and vibrates loudly when it ends, even if the phone is locked or on silent."
+  "ios": {
+    "CFBundleDisplayName": "¿Quién gana?",
+    "NSCameraUsageDescription": "To scan the QR code of a Buzzer room or a tournament, and to take your profile photo.",
+    "NSPhotoLibraryUsageDescription": "To choose your profile photo.",
+    "NSLocalNetworkUsageDescription": "To find Buzzer rooms on your Wi-Fi network.",
+    "NSAlarmKitUsageDescription": "So the timer rings and vibrates loudly when it ends, even if the phone is locked or on silent."
+  }
 }
